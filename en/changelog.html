@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Changelog — MVM (Mortier VPN Mesh) v0.16.6</title>
+  <meta name="description" content="Release history of MVM (Mortier VPN Mesh): v0.16.6 live physical hardware and 8/8 module E2E qualification, post-quantum TLS 1.3 SNI inspection, 112 ms quarantine, and SSE hot-plug." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://vpn.mortier.live/en/changelog" />
+  <link rel="alternate" hreflang="fr" href="https://vpn.mortier.live/changelog" />
+  <link rel="alternate" hreflang="en" href="https://vpn.mortier.live/en/changelog" />
+  <link rel="alternate" hreflang="x-default" href="https://vpn.mortier.live/changelog" />
+  <meta property="og:title" content="Changelog — MVM (Mortier VPN Mesh) v0.16.6" />
+  <meta property="og:url" content="https://vpn.mortier.live/en/changelog" />
+  <link rel="icon" type="image/svg+xml" href="/mvm/icon.svg" />
+  <link rel="stylesheet" href="/mvm/theme.css?v=0.16.13" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/mvm/en/">
+        <img class="brand-logo" src="/mvm/icon.svg" alt="" width="24" height="24" />
+        <span class="brand-title">MVM</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/mvm/en/">Plans &amp; Pricing</a>
+        <a href="/mvm/en/#download">Download</a>
+        <a href="/mvm/en/doc">Documentation</a>
+        <a href="/mvm/en/contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm nav-dl-cta" href="/mvm/en/#download" data-dl="nav-cta">Download</a>
+        <div class="lang-switch" aria-label="Language">
+          <a href="/mvm/changelog">FR</a>
+          <a href="/mvm/en/changelog" class="active">EN</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="subpage">
+    <div class="container">
+      <div class="page-hero">
+        <span class="eyebrow">Release History · v0.10 to v0.16.6</span>
+        <h1>Release Changelog</h1>
+        <p>
+          Factual engineering milestone history for <strong>MVM (Mortier VPN Mesh)</strong> up to current release <code>v0.16.6</code>.
+        </p>
+      </div>
+
+      <div class="stack-md">
+        <section class="card" id="v0.16.6">
+          <div class="module-head">
+            <h2 style="font-size:1.15rem">v0.16.6 — Physical Hardware &amp; 8/8 Module Live E2E Qualification</h2>
+            <span class="badge badge-accent">Current release · v0.16.6</span>
+          </div>
+          <ul>
+            <li><strong>Live networking, roaming &amp; P2P transfers</strong>: bidirectional Android <code>4G &lt;-&gt; Wi-Fi</code> roaming across k3s Raft <code>3/3</code> + Linux workstation + dual cellular 4G phones, Split-DNS, IPv4/NAT66 IPv6 Exit Node, <code>ServiceGuard</code> SSH, and SHA-256 <code>HTTP 206</code> transfers at <strong>4.49 Mbps</strong> over direct 4G.</li>
+            <li><strong>DNSSEC Egress &amp; Post-Quantum TLS 1.3 SNI</strong>: live DNSSEC validation (<code>AD=1</code>) and MITM-free SNI inspection supporting multi-packet hybrid <code>X25519MLKEM768</code> TLS 1.3 handshakes beyond <code>MTU 1280</code>, plus raw-IP HTTP <code>:80</code> and TLS <code>:443</code> blocking.</li>
+            <li><strong>Stateful L4 Shield &amp; <code>112 ms</code> quarantine</strong>: in-dataplane <code>OutboundFlowTable</code> and lateral quarantine enforced in <strong>112 ms</strong> while preserving the <code>Admin</code> forensic channel.</li>
+            <li><strong>8/8 live module E2E qualification &amp; SSE Hot-Plug</strong>: signed-consent <code>remote-desktop</code>, RS256 OIDC + <code>Fleet</code> mode <code>mdm-policy.toml</code>, Ed25519 <code>mesh fleet sign/apply</code>, signed P2P chat + <code>strict_overlay_only</code> WebRTC, <code>si-souverain --mesh-ip</code>, and <strong>10.6 to 35.1 ms</strong> SSE activation (zero PID restart).</li>
+          </ul>
+        </section>
+
+        <section class="card" id="v0.16.5">
+          <div class="module-head">
+            <h2 style="font-size:1.15rem">v0.16.5 — Consolidated 3-Tier Plans &amp; Dual-4G Field Validation</h2>
+            <span class="badge">v0.16.5</span>
+          </div>
+          <ul>
+            <li>Consolidated <code>MVM Core</code>, <code>MVM Workplace</code>, and <code>MVM Zero-Trust</code> plans with on-demand modules.</li>
+            <li>Live cellular 4G-to-4G direct IPv6 validation (61-82 ms RTT, 0% packet loss, &lt; 0.6 s Wi-Fi/4G handover) and reproducible <code>bench-throughput.sh</code> harness (~3.40 Gbps LAN PQ, ~8.2 MiB <code>VmRSS</code>).</li>
+          </ul>
+        </section>
+
+        <section class="card" id="v0.16.2">
+          <div class="module-head">
+            <h2 style="font-size:1.15rem">v0.16.1 to v0.16.2 — Blind Discover, Ephemeral K8s Relay Pods &amp; Cellular IPv6</h2>
+            <span class="badge">v0.16.2</span>
+          </div>
+          <ul>
+            <li>Zero-inbound-port <code>Blind Discover</code> (locally signed <code>AdmissionBundle</code>), isolated <code>scale-to-zero</code> Kubernetes relay pod manifest (<code>mesh discover pod-manifest</code>), and automatic 464XLAT <code>192.0.0.0/24</code> exclusion on Android.</li>
+          </ul>
+        </section>
+
+        <section class="card" id="v0.16.0">
+          <div class="module-head">
+            <h2 style="font-size:1.15rem">v0.10.x to v0.16.0 — Raft/FROST Quorum, ML-KEM-768, GUI, Egress &amp; Sovereign IT</h2>
+            <span class="badge">Foundations</span>
+          </div>
+          <ul>
+            <li>In-memory Raft 3/3 consensus decoupled from FROST 2-of-3 threshold signing (RFC 9591), hybrid <code>ML-KEM-768</code> (NIST FIPS 203), OIDC PKCE SSO &amp; silent Intune <code>/S</code>, multi-OS loopback <code>mesh-admin-gui</code>, DNSSEC Egress gateways, overlay-only WebRTC chat, <code>mesh si-souverain init</code>, SSE <code>LicenseCert</code>, and CycloneDX 1.5 SBOM + RFC 9116 <code>security.txt</code>.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 MVM (Mortier VPN Mesh) · v0.16.6 · Built in France</span>
+      <div class="footer-links">
+        <a href="https://github.com/cyrillemortier/mvm" rel="noopener">Source Code (GitHub)</a>
+        <a href="/mvm/en/">Plans &amp; Pricing</a>
+        <a href="/mvm/en/doc">Documentation</a>
+        <a href="/mvm/en/license">License terms</a>
+        <a href="/mvm/mentions-legales">Legal notice</a>
+        <a href="/mvm/.well-known/security.txt">security.txt</a>
+        <a href="/mvm/en/contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/mvm/theme.js?v=0.16.13"></script>
+</body>
+</html>

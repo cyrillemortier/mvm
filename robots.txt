@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /metrics
+Disallow: /downloads/SHA256SUMS
+Disallow: /downloads/latest.json
+
+# LLMs: https://vpn.mortier.live/llms.txt
+Sitemap: https://vpn.mortier.live/sitemap.xml

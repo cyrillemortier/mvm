@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contact &amp; Essai 14 jours — MVM (Mortier VPN Mesh) v0.16.6</title>
+  <meta name="description" content="Contacter l'équipe MVM (Mortier VPN Mesh) : demande d'essai professionnel 14 jours (MVM Core, Workplace, Zero-Trust), devis sur mesure, option SI Souverain ou questions techniques." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://vpn.mortier.live/contact" />
+  <link rel="alternate" hreflang="fr" href="https://vpn.mortier.live/contact" />
+  <link rel="alternate" hreflang="en" href="https://vpn.mortier.live/en/contact" />
+  <link rel="alternate" hreflang="x-default" href="https://vpn.mortier.live/contact" />
+  <meta property="og:title" content="Contact &amp; Demande d'Essai / Devis — MVM (Mortier VPN Mesh)" />
+  <meta property="og:url" content="https://vpn.mortier.live/contact" />
+  <link rel="icon" type="image/svg+xml" href="/mvm/icon.svg" />
+  <link rel="stylesheet" href="/mvm/theme.css?v=0.16.13" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/mvm/">
+        <img class="brand-logo" src="/mvm/icon.svg" alt="" width="24" height="24" />
+        <span class="brand-title">MVM</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="/mvm/">Offres &amp; Tarifs</a>
+        <a href="/mvm/#telecharger">Télécharger</a>
+        <a href="/mvm/doc">Documentation</a>
+        <a href="/mvm/contact" class="active">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm nav-dl-cta" href="/mvm/#telecharger" data-dl="nav-cta">Télécharger</a>
+        <div class="lang-switch" aria-label="Langue">
+          <a href="/mvm/contact" class="active">FR</a>
+          <a href="/mvm/en/contact">EN</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="subpage" data-mvm-contact>
+    <div class="container">
+      <div class="page-hero">
+        <span class="eyebrow">Contact direct · Édité en France</span>
+        <h1>Demander un essai 14 jours ou un devis</h1>
+        <p>
+          Échange direct avec l'équipe produit et ingénierie, sans formulaire marketing tiers ni collecte de données sur ce serveur.
+        </p>
+      </div>
+
+      <!-- Encadré récapitulatif affiché automatiquement quand ?plan=... est présent -->
+      <div class="quote-banner" id="quote-summary-banner" hidden>
+        <div class="quote-banner-head">
+          <div>
+            <span class="badge badge-accent" style="margin-bottom:6px">Configuration simulée</span>
+            <h3 id="quote-summary-title">MVM Workplace · 25 postes · 187,50 € HT / mois</h3>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" id="copy-quote-btn" type="button">Copier le récapitulatif</button>
+            <a class="btn btn-outline btn-sm" href="/mvm/#calculateur">Modifier la simulation</a>
+          </div>
+        </div>
+        <p id="quote-summary-details" style="font-size:0.86rem;margin:0"></p>
+      </div>
+
+      <!-- 3 motifs de contact sélectionnables en 1 clic -->
+      <div class="topic-cards" role="group" aria-label="Motif de contact">
+        <button class="topic-card active" type="button" data-contact-topic="trial" aria-pressed="true">
+          <span class="topic-card-title">1. Essai professionnel 14 jours</span>
+          <span class="topic-card-desc">Activation d'un certificat d'évaluation pour MVM Core, MVM Workplace ou MVM Zero-Trust.</span>
+        </button>
+        <button class="topic-card" type="button" data-contact-topic="quote" aria-pressed="false">
+          <span class="topic-card-title">2. Devis sur mesure / SI Souverain</span>
+          <span class="topic-card-desc">Option SI Souverain sur site, flotte &gt; 250 postes ou déploiement isolé.</span>
+        </button>
+        <button class="topic-card" type="button" data-contact-topic="tech" aria-pressed="false">
+          <span class="topic-card-title">3. Questions techniques &amp; Sécurité</span>
+          <span class="topic-card-desc">Architecture, intégration SSO/MDM ou divulgation coordonnée de vulnérabilités.</span>
+        </button>
+      </div>
+
+      <div class="contact-layout">
+        <section class="card">
+          <h2 style="font-size:1.15rem;margin-bottom:14px">Préparer votre message</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="c-name">Nom et prénom</label>
+              <input id="c-name" type="text" placeholder="Jean Dupont" />
+            </div>
+            <div class="field">
+              <label for="c-org">Organisation</label>
+              <input id="c-org" type="text" placeholder="Entreprise SAS" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="c-email">E-mail professionnel</label>
+              <input id="c-email" type="email" placeholder="prenom.nom@organisation.fr" />
+            </div>
+            <div class="field">
+              <label for="c-nodes">Nombre de postes estimé</label>
+              <input id="c-nodes" type="number" min="1" max="10000" value="25" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="c-notes">Précisions complémentaires (optionnel)</label>
+            <input id="c-notes" type="text" placeholder="Systèmes cibles, annuaire Keycloak / Entra ID, nombre de sites..." />
+          </div>
+          <div class="field">
+            <label for="c-preview">Aperçu du message prêt à envoyer</label>
+            <textarea id="c-preview" rows="8" readonly></textarea>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" id="c-mailto" href="mailto:contact@mortier.live">Envoyer à contact@mortier.live</a>
+            <button class="btn btn-outline" id="c-copy-msg" type="button">Copier le message</button>
+          </div>
+        </section>
+
+        <aside class="doc-callout" style="margin:0">
+          <h2 style="font-size:1.08rem;margin-bottom:12px">Coordonnées directes</h2>
+          <p style="font-size:0.88rem">
+            Réponse sous 24 heures ouvrées depuis la France par l'équipe d'ingénierie.
+          </p>
+          <div class="stack-md" style="margin-top:16px">
+            <div>
+              <div style="font-size:0.78rem;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.04em">Essais, devis &amp; questions techniques</div>
+              <div class="mono" style="font-size:0.9rem;margin-top:2px"><a class="link-accent" href="mailto:contact@mortier.live">contact@mortier.live</a></div>
+            </div>
+            <div>
+              <div style="font-size:0.78rem;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.04em">Divulgation sécurité (RFC 9116)</div>
+              <div class="mono" style="font-size:0.9rem;margin-top:2px"><a class="link-accent" href="/mvm/.well-known/security.txt">/.well-known/security.txt</a></div>
+            </div>
+            <div>
+              <div style="font-size:0.78rem;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.04em">Ressources utiles</div>
+              <div style="font-size:0.86rem;margin-top:2px">
+                <a class="link-accent" href="/mvm/#calculateur">Calculateur tarifaire</a> · <a class="link-accent" href="/mvm/doc">Documentation v0.16.6</a>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 MVM (Mortier VPN Mesh) · v0.16.6 · Édité en France</span>
+      <div class="footer-links">
+        <a href="https://github.com/cyrillemortier/mvm" rel="noopener">Code source (GitHub)</a>
+        <a href="/mvm/">Offres &amp; Tarifs</a>
+        <a href="/mvm/doc">Documentation</a>
+        <a href="/mvm/licence">Conditions de licence</a>
+        <a href="/mvm/changelog">Changelog</a>
+        <a href="/mvm/mentions-legales">Mentions légales</a>
+        <a href="/mvm/.well-known/security.txt">security.txt</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/mvm/theme.js?v=0.16.13"></script>
+</body>
+</html>

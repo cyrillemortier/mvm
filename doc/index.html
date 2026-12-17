@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Documentation Technique — MVM (Mortier VPN Mesh) v0.16.7</title>
+  <meta name="description" content="Documentation technique de référence MVM (Mortier VPN Mesh) v0.16.7 : principe de fonctionnement P2P, architecture Rust Open Core &amp; cryptographie ML-KEM-768 / Raft / FROST, spécification des 7 modules, téléchargements multi-OS auto-détectés, CLI et benchmarks reproductibles." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://vpn.mortier.live/doc" />
+  <link rel="alternate" hreflang="fr" href="https://vpn.mortier.live/doc" />
+  <link rel="alternate" hreflang="en" href="https://vpn.mortier.live/en/doc" />
+  <link rel="alternate" hreflang="x-default" href="https://vpn.mortier.live/doc" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Documentation Technique — MVM (Mortier VPN Mesh) v0.16.7" />
+  <meta property="og:description" content="Architecture WireGuard + ML-KEM-768, consensus Raft/FROST, modules SSE à chaud, téléchargement intelligent v0.16.7 et protocole de qualification." />
+  <meta property="og:url" content="https://vpn.mortier.live/doc" />
+  <link rel="icon" type="image/svg+xml" href="/mvm/icon.svg" />
+  <link rel="stylesheet" href="/mvm/theme.css?v=0.16.13" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/mvm/">
+        <img class="brand-logo" src="/mvm/icon.svg" alt="" width="24" height="24" />
+        <span class="brand-title">MVM</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="/mvm/">Offres &amp; Tarifs</a>
+        <a href="/mvm/#telecharger">Télécharger</a>
+        <a href="/mvm/doc" class="active">Documentation</a>
+        <a href="/mvm/contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm nav-dl-cta" href="/mvm/#telecharger" data-dl="nav-cta">Télécharger</a>
+        <div class="lang-switch" aria-label="Langue">
+          <a href="/mvm/doc" class="active">FR</a>
+          <a href="/mvm/en/doc">EN</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container-doc doc-shell">
+      <!-- Sommaire latéral sticky (240px) -->
+      <aside class="doc-sidebar" aria-label="Sommaire de la documentation">
+        <div class="doc-nav-title">Documentation v0.16.7</div>
+        <a href="#fonctionnement" class="active">1. Principe de fonctionnement</a>
+        <a href="#architecture">2. Architecture &amp; Cryptographie</a>
+        <a href="#modules">3. Fonctionnalités &amp; Modules</a>
+        <a href="#installation">4. Installation &amp; CLI</a>
+        <a href="#qualification">5. Benchmarks &amp; Qualification</a>
+      </aside>
+
+      <!-- Colonne de lecture (max 820px) -->
+      <div class="doc-main">
+        <div class="doc-header">
+          <span class="eyebrow">Référentiel technique · MVM v0.16.7 · Rust Edition 2024 · Open Core</span>
+          <h1>Documentation technique MVM</h1>
+          <p style="margin-top:12px">
+            Spécification d'architecture, mécanismes cryptographiques, fiches techniques des modules, procédures d'installation multi-plateformes et protocole de qualification reproductible de <strong>Mortier VPN Mesh (<code>rust-mesh</code>)</strong>.
+          </p>
+        </div>
+
+        <!-- Chapitre 1 : Principe de fonctionnement -->
+        <section class="doc-chapter" id="fonctionnement">
+          <h2>1. Principe de fonctionnement</h2>
+          <p>
+            MVM sépare formellement le <strong>plan de contrôle</strong> (enrôlement des machines, émission des certificats membres Ed25519, distribution des coordonnées réseau et règles d'accès) et le <strong>plan de données</strong> (tunnels chiffrés établis directement de machine à machine). Une fois les pairs authentifiés, le trafic applicatif ne transite pas par le plan de contrôle.
+          </p>
+
+          <div class="doc-diagram" role="img" aria-label="Schéma : séparation entre le plan de contrôle Quorum Raft/FROST et le tunnel direct WireGuard + ML-KEM-768 entre Poste A et Poste B">
+            <svg viewBox="0 0 780 250" xmlns="http://www.w3.org/2000/svg">
+              <rect x="1" y="1" width="778" height="248" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+              <!-- Plan de contrôle -->
+              <rect x="215" y="18" width="350" height="68" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="390" y="42" text-anchor="middle" fill="#0f172a" font-family="ui-monospace,monospace" font-size="11" font-weight="700">PLAN DE CONTRÔLE (Quorum Raft 3/3 · FROST 2/3)</text>
+              <text x="390" y="61" text-anchor="middle" fill="#475569" font-family="ui-sans-serif,sans-serif" font-size="10.5">Certificats membres Ed25519 · Annuaire IPAM · Coordonnées UDP/IPv6</text>
+              <text x="390" y="76" text-anchor="middle" fill="#64748b" font-family="ui-monospace,monospace" font-size="9.5">Hors flux applicatif · 0 clé privée racine sur disque</text>
+
+              <!-- Flèches signalisation -->
+              <line x1="135" y1="140" x2="245" y2="86" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <line x1="645" y1="140" x2="535" y2="86" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+
+              <!-- Poste A -->
+              <rect x="24" y="140" width="210" height="86" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="40" y="164" fill="#0f172a" font-family="ui-sans-serif,sans-serif" font-size="12" font-weight="700">Poste A (10.73.0.14)</text>
+              <text x="40" y="183" fill="#475569" font-family="ui-monospace,monospace" font-size="10">mvm-core · ~8,2 Mio RAM</text>
+              <text x="40" y="201" fill="#64748b" font-family="ui-monospace,monospace" font-size="9.5">0 port entrant ouvert</text>
+
+              <!-- Tunnel P2P -->
+              <line x1="234" y1="183" x2="546" y2="183" stroke="#1d4ed8" stroke-width="2"/>
+              <rect x="272" y="166" width="236" height="34" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+              <text x="390" y="181" text-anchor="middle" fill="#1d4ed8" font-family="ui-monospace,monospace" font-size="10" font-weight="700">Tunnel P2P WireGuard + ML-KEM-768</text>
+              <text x="390" y="194" text-anchor="middle" fill="#475569" font-family="ui-monospace,monospace" font-size="9">ChaCha20-Poly1305 · Repli WSS &lt; 0,5 s</text>
+
+              <!-- Poste B -->
+              <rect x="546" y="140" width="210" height="86" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="562" y="164" fill="#0f172a" font-family="ui-sans-serif,sans-serif" font-size="12" font-weight="700">Poste / Serveur B (10.73.0.1)</text>
+              <text x="562" y="183" fill="#475569" font-family="ui-monospace,monospace" font-size="10">mvm-core · ServiceGuard</text>
+              <text x="562" y="201" fill="#64748b" font-family="ui-monospace,monospace" font-size="9.5">0 port entrant ouvert</text>
+            </svg>
+          </div>
+
+          <h3>Connexion sans ouverture de port entrant</h3>
+          <ul>
+            <li><strong>Blind Discover (<code>vpn.mortier.live/d/&lt;mesh_id&gt;</code>)</strong> : point de rendez-vous léger permettant l'enrôlement et la découverte mutuelle derrière NAT ou en 4G/5G. Chaque lot d'admission (<code>AdmissionBundle</code>) est signé localement par le pair sans jamais exposer de clé privée au service de découverte.</li>
+            <li><strong>Traversée NAT &amp; IPv6 direct mobile 4G/5G</strong> : négociation simultanée sur les interfaces LAN, WAN IPv4 et IPv6 cellulaire (exclusion automatique du préfixe de traduction 464XLAT <code>192.0.0.0/24</code>), permettant un lien UDPv6 direct entre terminaux mobiles sans relais intermédiaire.</li>
+            <li><strong>Bascule &lt; 0,5 s vers le relais WSS chiffré</strong> : sous CGNAT symétrique strict ou Wi-Fi invité filtrant l'UDP, le démon encapsule automatiquement les trames WireGuard chiffrées de bout en bout dans un flux WebSocket TLS 1.3 sortant (TCP <code>:443</code>) tout en sondant l'UDP en arrière-plan pour promouvoir un lien direct dès que possible.</li>
+            <li><strong>Pod relais Kubernetes éphémère (<code>scale-to-zero</code>) &amp; Ancre sur site</strong> : la commande <code>mesh discover pod-manifest</code> génère un pod relais isolé (<code>NetworkPolicy</code> deny-all, <code>24Mi</code> RAM / <code>50m</code> CPU, STUN UDP <code>:3478</code>, extinction automatique après TTL), en complément d'une ancre auto-hébergée sur votre propre domaine.</li>
+          </ul>
+        </section>
+
+        <!-- Chapitre 2 : Architecture & Cryptographie -->
+        <section class="doc-chapter" id="architecture">
+          <span id="architecture-crypto-rssi"></span>
+          <h2>2. Architecture &amp; Cryptographie</h2>
+          <p>
+            Le démon cœur <code>mvm-core</code> est écrit en <strong>Rust Edition 2024</strong> sans Garbage Collector ni moteur Web embarqué. Il occupe environ <strong>8,2 Mio de mémoire résidente (<code>VmRSS</code>) au repos</strong> (~4,5 Mo sur disque), démarre en moins de <strong>40 ms</strong> et efface de manière déterministe les secrets éphémères en mémoire (<code>ZeroizeOnDrop</code>).
+          </p>
+
+          <h3>Double encapsulation cryptographique post-quantique</h3>
+          <ul>
+            <li><strong>WireGuard + ML-KEM-768 (NIST FIPS 203)</strong> : chaque session combine l'échange elliptique <code>X25519</code> et le chiffrement authentifié <code>ChaCha20-Poly1305</code> (<code>Noise_IKpsk2</code> via <code>boringtun</code>) avec un échange de clés post-quantique <code>ML-KEM-768</code> fragmenté sous <code>MTU 1200</code> et signé Ed25519.</li>
+            <li><strong>PSK dynamique &amp; resynchronisation en 1 RTT</strong> : le secret hybride alimente la dérivation à séparation de domaine <code>derive_wg_psk(shared_secret, mesh_id, id_a, wg_a, id_b, wg_b, epoch)</code> injectée comme PSK 256 bits renouvelée chaque heure (+1,4 ms). En cas de redémarrage d'un pair, l'identifiant éphémère <code>Hello.boot_id</code> resynchronise la session en <strong>1 RTT</strong>. L'index de session WireGuard 32 bits préserve les connexions TCP actives lors d'un changement d'IP ou d'une bascule UDP/WSS.</li>
+          </ul>
+
+          <h3>Distinction stricte entre Raft et FROST</h3>
+          <ul>
+            <li><strong>Raft (<code>openraft</code> — cohérence d'état)</strong> : réplique de façon linéaire l'annuaire IPAM, la liste de révocation (CRL) et les politiques d'accès en mémoire vive sur 3 votants, tolérant la perte d'un réplica et les <em>RollingUpdates</em> Kubernetes sans perte de quorum. Si 2 votants sur 3 deviennent injoignables, les tunnels existants restent intégralement opérationnels ; seules les nouvelles mutations d'autorité sont suspendues (<em>fail-safe</em>).</li>
+            <li><strong>FROST (<code>frost-ed25519</code>, RFC 9591 — autorité à seuil)</strong> : protège la clé racine Ed25519 du réseau par signature à seuil <code>t-sur-n</code> (2-sur-3) coordonnée avant validation Raft (<code>AuthCmd::PreSigned</code>), sans jamais reconstituer la clé privée complète sur un serveur. Les commandes <code>mesh frost dkg</code>, <code>mesh frost backup-share</code> et <code>mesh recover --with-shares</code> permettent le séquestre hors ligne et la restauration complète du quorum sans ré-enrôler le parc.</li>
+          </ul>
+
+          <h3>Activation à chaud par certificat <code>LicenseCert</code> SSE</h3>
+          <p>
+            Les modules complémentaires sont activés ou retirés à chaud par un certificat JSON <code>LicenseCert</code> signé Ed25519 et poussé par flux SSE en <strong>10 à 35 ms</strong>, avec zéro redémarrage du processus et zéro coupure des flux en cours. <strong>Séparation Licence / Sécurité</strong> : un certificat de licence déverrouille la disponibilité commerciale d'un binaire signé, mais ne se substitue jamais à un certificat membre, un rôle asymétrique, un consentement utilisateur signé ni une règle ACL <em>fail-closed</em>.
+          </p>
+
+          <h3 id="sbom">Inventaire SBOM CycloneDX 1.5 &amp; Conformité des licences tierces</h3>
+          <p>
+            L'arbre complet des dépendances compilées dans les binaires MVM (<strong>359 bibliothèques Rust externes</strong> sur Linux, Windows, macOS et Android, complétées par <code>wintun.dll</code> 0.14.1 signé WHQL sous Windows et Jetpack AndroidX sous Android) fait l'objet d'un audit automatisé des licences SPDX : <strong>100 % des bibliothèques embarquées relèvent de licences permissives compatibles avec un usage commercial</strong> (<code>MIT</code>, <code>Apache-2.0</code>, <code>BSD-2/3-Clause</code>, <code>ISC</code>, <code>Zlib</code>, <code>CDLA-Permissive-2.0</code> — zéro composant GPL, AGPL ou LGPL imposé dans les exécutables MVM).
+          </p>
+          <ul>
+            <li><strong>Notices open-source embarquées</strong> : chaque paquet d'installation inclut l'inventaire complet <a class="link-accent" href="/mvm/THIRD-PARTY-NOTICES.txt"><code>THIRD-PARTY-NOTICES.txt</code></a> (auteurs, dépôts sources et identifiants SPDX).</li>
+            <li><strong>SBOM CycloneDX 1.5 JSON</strong> : la nomenclature logicielle complète (empreintes <code>SHA-256</code>, coordonnées <code>purl</code> et expressions SPDX des 385 composants) est générée à chaque version (<a class="link-accent" href="/mvm/sbom.cdx.json">consulter le SBOM de référence</a>) et <strong>communiquée en version signée sur simple demande</strong> auprès de <a class="link-accent" href="/mvm/contact?motif=devis">notre équipe</a> pour vos revues RSSI, achats ou conformité Cyber Resilience Act.</li>
+          </ul>
+
+          <div class="doc-callout">
+            <h4>Périmètre de sécurité &amp; limites assumées</h4>
+            <ul style="margin-top:8px;margin-bottom:0">
+              <li><strong>Portée de « zéro port entrant »</strong> : aucun port entrant n'est ouvert sur les pare-feu des sites clients, postes ou serveurs protégés. Le point de rendez-vous initial (service hébergé ou ancre dédiée en DMZ) reste nécessairement joignable en HTTPS sortant (TCP <code>:443</code>).</li>
+              <li><strong>Visibilité d'un relais WSS</strong> : le relais ne détient aucune clé privée et ne peut déchiffrer aucune charge utile (trames AEAD opaques). Comme tout relais de transport, il observe l'adresse IP publique source, l'horodatage et le volume d'octets pendant le transit relais — raison pour laquelle MVM permet d'auto-héberger vos propres relais et ancres.</li>
+              <li><strong>Livrables Cyber Resilience Act (UE 2024/2847)</strong> : chaque version fournit un inventaire <strong>SBOM CycloneDX 1.5</strong>, les sommes <code>SHA256SUMS</code>, des binaires/modules vérifiés Ed25519 et une politique de divulgation coordonnée <a class="link-accent" href="/mvm/.well-known/security.txt">RFC 9116 (<code>security.txt</code>)</a>. Ces livrables outillent vos audits internes sans constituer une revendication de certification réglementaire automatique.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Chapitre 3 : Fonctionnalités & Modules détaillés -->
+        <section class="doc-chapter" id="modules">
+          <h2>3. Fonctionnalités &amp; Modules détaillés</h2>
+          <p>
+            Chaque déploiement repose sur le socle autonome <code>mvm-core</code>, auquel s'ajoutent à la demande des modules signés Ed25519 chargés à chaud.
+          </p>
+
+          <div class="table-responsive" style="margin:18px 0 24px">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Module</th>
+                  <th>Fonction technique</th>
+                  <th>RAM add.</th>
+                  <th>OS</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>mvm-core</code></td>
+                  <td><strong>Socle VPN Mesh</strong></td>
+                  <td>WireGuard + ML-KEM-768, Split-DNS, Exit Node, SSH/Fichiers P2P</td>
+                  <td><code>~8,2 Mio</code> (base)</td>
+                  <td>Linux, Win, macOS, Android</td>
+                  <td><span class="badge badge-accent">Validé terrain · v0.16.6</span></td>
+                </tr>
+                <tr>
+                  <td><code>ext-support</code></td>
+                  <td><strong>Support Distant &amp; GUI</strong></td>
+                  <td><code>remote-desktop</code> à consentement signé + <code>mesh-admin-gui</code></td>
+                  <td><code>+16 Mio</code> (session)</td>
+                  <td>Linux, Win, macOS, Android</td>
+                  <td><span class="badge">Qualifié E2E · v0.16.6</span></td>
+                </tr>
+                <tr>
+                  <td><code>ext-identity-fleet</code></td>
+                  <td><strong>Identité, MDM &amp; Parc</strong></td>
+                  <td>SSO OIDC PKCE, <code>mdm-policy.toml</code>, paquets signés <code>app-fleet</code></td>
+                  <td><code>+5 Mio</code></td>
+                  <td>Linux, Win, macOS, Android</td>
+                  <td><span class="badge">Qualifié E2E · v0.16.6</span></td>
+                </tr>
+                <tr>
+                  <td><code>ext-shield-siem</code></td>
+                  <td><strong>Bouclier &amp; SIEM</strong></td>
+                  <td>Pare-feu L4 stateful, quarantaine &lt; 1 s, audit Syslog/CEF</td>
+                  <td><code>+2 Mio</code></td>
+                  <td>Linux, Win, macOS</td>
+                  <td><span class="badge">Qualifié E2E · v0.16.6</span></td>
+                </tr>
+                <tr>
+                  <td><code>infra-egress</code></td>
+                  <td><strong>Passerelle Egress</strong></td>
+                  <td>Proxy DNSSEC (<code>AD=1</code>), listes RPZ, filtrage SNI TLS 1.3 PQ</td>
+                  <td><code>+12 Mio</code> (pass.)</td>
+                  <td>Linux (passerelle site)</td>
+                  <td><span class="badge">Qualifié E2E · v0.16.6</span></td>
+                </tr>
+                <tr>
+                  <td><code>ext-collab</code></td>
+                  <td><strong>Messagerie &amp; Visio P2P</strong></td>
+                  <td>Messages signés Ed25519/OIDC et WebRTC <code>strict_overlay_only</code></td>
+                  <td><code>+18 Mio</code> (appel)</td>
+                  <td>Linux, Win, macOS, Android</td>
+                  <td><span class="badge">Qualifié E2E · v0.16.6</span></td>
+                </tr>
+                <tr>
+                  <td><code>infra-si-souverain</code></td>
+                  <td><strong>Option SI Souverain</strong></td>
+                  <td>Pile collaborative auto-hébergée liée exclusivement à l'IP mesh</td>
+                  <td>Serveur dédié</td>
+                  <td>Linux (Docker / systemd)</td>
+                  <td><span class="badge">Qualifié E2E · v0.16.6</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="module-grid">
+            <article class="module-card">
+              <div class="module-head">
+                <h3>Socle <code>mvm-core</code></h3>
+                <span class="badge badge-accent">Validé terrain · v0.16.6</span>
+              </div>
+              <p>
+                Assure le routage privé Split-DNS, la fonction Exit Node dual-stack (IPv4 + NAT66 IPv6), l'accès SSH gouverné par <code>ServiceGuard</code> avec distribution automatique de <code>known_hosts</code> signés Ed25519, le transfert de fichiers pair-à-pair (reprise sur coupure <code>HTTP 206</code> et contrôle d'intégrité SHA-256 de bout en bout) ainsi que le roaming mobile bidirectionnel <code>Wi-Fi &lt;-&gt; 4G</code> en moins de 0,6 s.
+              </p>
+            </article>
+
+            <article class="module-card">
+              <div class="module-head">
+                <h3>Support Distant (<code>remote-desktop</code> + <code>mesh-admin-gui</code>)</h3>
+                <span class="badge">Qualifié E2E · v0.16.6</span>
+              </div>
+              <p>
+                Filtrage entrant <code>ServiceGuard</code> en mode <em>fail-closed</em> interdisant toute connexion depuis un poste <code>Endpoint</code> vers un poste <code>Admin</code>. Toute session exige une demande signée Ed25519 approuvée explicitement par l'utilisateur via <code>mesh consent</code> (transport direct UDP ou WSS) et demeure révocable instantanément à chaud. La console locale <code>mesh-admin-gui</code> écoute uniquement sur l'interface loopback, protégée par un jeton aléatoire 256 bits et une vérification anti-CSRF stricte.
+              </p>
+            </article>
+
+            <article class="module-card">
+              <div class="module-head">
+                <h3>Identité, MDM &amp; Parc (<code>oidc-mdm</code> + <code>app-fleet</code>)</h3>
+                <span class="badge">Qualifié E2E · v0.16.6</span>
+              </div>
+              <p>
+                Enrôlement fédéré OIDC RS256/JWKS avec OAuth 2.1 PKCE (Keycloak, Microsoft Entra ID), verrouillage déclaratif du poste par fichier <code>mdm-policy.toml</code> (y compris en topologie multi-réseaux <code>Fleet</code>) et paramètres silencieux Intune (<code>/S</code>). Le gestionnaire <code>app-fleet</code> assure l'inventaire matériel/logiciel et le déploiement silencieux sur les terminaux <code>Endpoint</code> de paquets signés via <code>mesh fleet sign</code> (vérification Ed25519 + SHA-256 <em>fail-closed</em> avant exécution).
+              </p>
+            </article>
+
+            <article class="module-card">
+              <div class="module-head">
+                <h3>Bouclier Zero-Trust &amp; SIEM (<code>shield-ingress</code>)</h3>
+                <span class="badge">Qualifié E2E · v0.16.6</span>
+              </div>
+              <p>
+                Pare-feu L4 stateful intégré directement dans le dataplane : la table <code>OutboundFlowTable</code> autorise les réponses légitimes (<code>SYN-ACK</code>) aux connexions initiées localement tout en bloquant par défaut toute initiation latérale entre postes. Inclut des profils métier prêts à l'emploi (ex. Santé autorisant l'imagerie DICOM <code>:11112</code> tout en bloquant SMB <code>:445</code> et RDP <code>:3389</code>), la mise en quarantaine réseau en moins d'une seconde (<code>112 ms</code> mesurés) conservant un canal forensic unidirectionnel <code>Admin -&gt; Poste isolé</code>, et une chaîne d'audit signée Ed25519 exportable en JSONL, Syslog RFC 5424 et CEF.
+              </p>
+            </article>
+
+            <article class="module-card">
+              <div class="module-head">
+                <h3>Passerelle Egress (<code>egress-gw</code>)</h3>
+                <span class="badge">Qualifié E2E · v0.16.6</span>
+              </div>
+              <p>
+                Proxy DNS de sortie exigeant la validation DNSSEC effective (bit <code>AD=1</code> vérifié à l'activation, rejet immédiat en <code>SERVFAIL</code> sur signature invalide), filtrage par listes RPZ/AdGuard et profils sectoriels. Intègre une inspection passive du champ SNI TLS 1.3 <strong>sans déchiffrement MITM</strong> compatible avec les poignées de main Post-Quantiques hybrides <code>X25519MLKEM768</code> segmentées sur plusieurs paquets (<code>MTU = 1280</code>), ainsi que le blocage des connexions vers IP brutes sur TLS <code>:443</code> et HTTP <code>:80</code> (inspection <code>Host:</code>) et des contournements DoH/DoT.
+              </p>
+            </article>
+
+            <article class="module-card">
+              <div class="module-head">
+                <h3>Messagerie &amp; Visio P2P (<code>p2p-chat-av</code>)</h3>
+                <span class="badge">Qualifié E2E · v0.16.6</span>
+              </div>
+              <p>
+                Échange de messages structurés <code>P2pChatEnvelope</code> et signalisation d'appels audio/vidéo/partage d'écran signés Ed25519, rattachés à l'identité OIDC et acheminés directement de pair-à-pair sur le dataplane chiffré. La validation ICE WebRTC en mode <code>strict_overlay_only</code> filtre les candidats pour interdire toute exposition d'adresse IP LAN/publique et tout recours à un serveur STUN ou TURN externe.
+              </p>
+            </article>
+
+            <article class="module-card">
+              <div class="module-head">
+                <h3>Option SI Souverain (<code>si-souverain</code>)</h3>
+                <span class="badge">Qualifié E2E · v0.16.6</span>
+              </div>
+              <p>
+                La commande <code>mesh si-souverain init --mesh-ip &lt;ip_overlay&gt;</code> génère une pile déclarative auto-hébergée liant exclusivement Unbound, Caddy, Keycloak, Stalwart et Matrix/Element à l'adresse IP privée de l'interface mesh. Aucun port n'est exposé sur <code>0.0.0.0</code> ni sur le réseau local physique (<code>0</code> surface WAN/LAN), avec séparation stricte des flux de messagerie de santé (MSSanté).
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Chapitre 4 : Installation, Téléchargements & CLI -->
+        <section class="doc-chapter" id="installation">
+          <span id="telecharger"></span>
+          <h2>4. Installation, Téléchargements &amp; CLI</h2>
+          <p>
+            Votre système d'exploitation et votre architecture processeur (<code>x86_64</code> vs <code>ARM64</code>) sont détectés automatiquement ci-dessous. Vous pouvez basculer vers n'importe quelle plateforme cible en un clic :
+          </p>
+
+          <div class="dl-card" data-mvm-downloader style="margin:16px 0 24px">
+            <div class="dl-card-head">
+              <div class="dl-detected-wrap">
+                <span class="badge badge-accent" data-detected-system>Système détecté : Linux x86_64</span>
+              </div>
+              <div class="dl-tabs" role="tablist" aria-label="Choisir le système d'exploitation">
+                <button class="dl-tab" type="button" role="tab" data-dl-tab="windows" aria-selected="false">Windows</button>
+                <button class="dl-tab" type="button" role="tab" data-dl-tab="macos" aria-selected="false">macOS</button>
+                <button class="dl-tab active" type="button" role="tab" data-dl-tab="linux-x86_64" aria-selected="true">Linux x86_64</button>
+                <button class="dl-tab" type="button" role="tab" data-dl-tab="linux-arm64" aria-selected="false">Linux ARM64</button>
+                <button class="dl-tab" type="button" role="tab" data-dl-tab="android" aria-selected="false">Android</button>
+              </div>
+            </div>
+
+            <div class="dl-card-body">
+              <!-- Windows -->
+              <div class="dl-panel" data-dl-panel="windows" hidden>
+                <div class="dl-primary-row">
+                  <a class="btn btn-primary" data-asset="windows-setup" data-dl="windows-exe" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-windows-x86_64-setup.exe">
+                    <span>Télécharger pour Windows 10/11 64-bit (.exe)</span>
+                    <span class="dl-size-pill" data-size="windows-setup" data-size-parens>(10,7 Mo)</span>
+                  </a>
+                  <button class="btn btn-outline" type="button" data-sha="windows-setup">Copier SHA-256</button>
+                </div>
+                <div class="dl-meta-row">
+                  <span class="dl-file-code" data-filename="windows-setup">rust-mesh-v0.16.0-windows-x86_64-setup.exe</span>
+                  <span><a class="link-accent" data-asset="windows-zip" data-dl="windows-zip" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-windows-x86_64.zip">Archive portable (.zip, avec wintun.dll)</a> <span class="dl-file-code" data-size="windows-zip" data-size-parens>(17,4 Mo)</span></span>
+                </div>
+                <p class="dl-note">Déploiement silencieux Intune / GPO : <code>setup.exe /S</code></p>
+              </div>
+
+              <!-- macOS -->
+              <div class="dl-panel" data-dl-panel="macos" hidden>
+                <div class="dl-primary-row">
+                  <a class="btn btn-primary" data-asset="macos-dmg" data-dl="macos-dmg" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-macos-universal.dmg">
+                    <span>Télécharger pour macOS Apple Silicon &amp; Intel (.dmg)</span>
+                    <span class="dl-size-pill" data-size="macos-dmg" data-size-parens>(30,5 Mo)</span>
+                  </a>
+                  <button class="btn btn-outline" type="button" data-sha="macos-dmg">Copier SHA-256</button>
+                </div>
+                <div class="dl-meta-row">
+                  <span class="dl-file-code" data-filename="macos-dmg">rust-mesh-v0.16.0-macos-universal.dmg</span>
+                </div>
+                <p class="dl-note">macOS 12+ · Binaire universel x86_64 + arm64 + service launchd</p>
+              </div>
+
+              <!-- Linux x86_64 -->
+              <div class="dl-panel" data-dl-panel="linux-x86_64">
+                <div class="cmd-bar">
+                  <code id="cmd-install-linux">curl -fsSL https://vpn.mortier.live/install.sh | sudo sh</code>
+                  <button class="btn btn-outline btn-sm" type="button" data-copy="cmd-install-linux" data-dl="linux-install-sh">Copier</button>
+                </div>
+                <div class="dl-pkg-row">
+                  <a class="btn btn-primary btn-sm" data-distro-pkg="deb" data-asset="linux-amd64-deb" data-dl="linux-amd64-deb" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-amd64.deb">.deb (Debian / Ubuntu) <span class="dl-size-pill" data-size="linux-amd64-deb" data-size-parens>(8,3 Mo)</span></a>
+                  <a class="btn btn-outline btn-sm" data-distro-pkg="rpm" data-asset="linux-amd64-rpm" data-dl="linux-amd64-rpm" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-amd64.rpm">.rpm (Fedora / RHEL) <span class="dl-size-pill" data-size="linux-amd64-rpm" data-size-parens>(8,5 Mo)</span></a>
+                  <a class="btn btn-outline btn-sm" data-distro-pkg="arch" data-asset="linux-amd64-arch" data-dl="linux-amd64-arch" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-amd64.pkg.tar.zst">.pkg.tar.zst (Arch Linux) <span class="dl-size-pill" data-size="linux-amd64-arch" data-size-parens>(7,8 Mo)</span></a>
+                  <a class="btn btn-outline btn-sm" data-distro-pkg="tar" data-asset="linux-x86_64-tar" data-dl="linux-x86_64-tar" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-x86_64.tar.gz">.tar.gz (Archive statique) <span class="dl-size-pill" data-size="linux-x86_64-tar" data-size-parens>(9,4 Mo)</span></a>
+                  <a class="btn btn-outline btn-sm" data-dl="sha256sums" href="https://vpn.mortier.live/downloads/SHA256SUMS">SHA256SUMS</a>
+                </div>
+              </div>
+
+              <!-- Linux ARM64 -->
+              <div class="dl-panel" data-dl-panel="linux-arm64" hidden>
+                <div class="cmd-bar">
+                  <code id="cmd-install-linux-arm64">curl -fsSL https://vpn.mortier.live/install.sh | sudo sh</code>
+                  <button class="btn btn-outline btn-sm" type="button" data-copy="cmd-install-linux-arm64" data-dl="linux-install-sh">Copier</button>
+                </div>
+                <div class="dl-pkg-row">
+                  <a class="btn btn-primary btn-sm" data-distro-pkg="deb" data-asset="linux-arm64-deb" data-dl="linux-arm64-deb" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-arm64.deb">.deb (Debian / Ubuntu) <span class="dl-size-pill" data-size="linux-arm64-deb" data-size-parens>(7,8 Mo)</span></a>
+                  <a class="btn btn-outline btn-sm" data-distro-pkg="rpm" data-asset="linux-arm64-rpm" data-dl="linux-arm64-rpm" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-arm64.rpm">.rpm (Fedora / RHEL) <span class="dl-size-pill" data-size="linux-arm64-rpm" data-size-parens>(7,9 Mo)</span></a>
+                  <a class="btn btn-outline btn-sm" data-distro-pkg="arch" data-asset="linux-arm64-arch" data-dl="linux-arm64-arch" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-arm64.pkg.tar.zst">.pkg.tar.zst (Arch Linux) <span class="dl-size-pill" data-size="linux-arm64-arch" data-size-parens>(7,3 Mo)</span></a>
+                  <a class="btn btn-outline btn-sm" data-distro-pkg="tar" data-asset="linux-arm64-tar" data-dl="linux-arm64-tar" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-arm64.tar.gz">.tar.gz (Archive statique) <span class="dl-size-pill" data-size="linux-arm64-tar" data-size-parens>(7,4 Mo)</span></a>
+                  <a class="btn btn-outline btn-sm" data-dl="sha256sums" href="https://vpn.mortier.live/downloads/SHA256SUMS">SHA256SUMS</a>
+                </div>
+              </div>
+
+              <!-- Android -->
+              <div class="dl-panel" data-dl-panel="android" hidden>
+                <div class="dl-primary-row">
+                  <a class="btn btn-primary" data-asset="android-apk" data-dl="android-apk" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-android.apk">
+                    <span>Télécharger pour Android 8+ (.apk)</span>
+                    <span class="dl-size-pill" data-size="android-apk" data-size-parens>(24,3 Mo)</span>
+                  </a>
+                  <button class="btn btn-outline" type="button" data-sha="android-apk">Copier SHA-256</button>
+                </div>
+                <div class="dl-meta-row">
+                  <span class="dl-file-code" data-filename="android-apk">rust-mesh-v0.16.0-android.apk</span>
+                </div>
+                <p class="dl-note">Service VPN natif JNI Rust (ARM64) · Zéro télémétrie</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+            <span style="font-size:0.86rem;font-weight:600;color:var(--text)">Catalogue complet des paquets binaires &amp; condensats SHA-256</span>
+            <div class="seg-group-2" role="group" aria-label="Architecture Linux">
+              <button class="seg-btn btn-sm active" type="button" data-arch="amd64">Linux x86_64</button>
+              <button class="seg-btn btn-sm" type="button" data-arch="arm64">Linux arm64</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Plateforme</th>
+                  <th>Format &amp; usage</th>
+                  <th>Lien direct</th>
+                  <th>Intégrité</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Linux (Debian / Ubuntu)</strong></td>
+                  <td>Paquet <code>.deb</code> + service <code>systemd</code></td>
+                  <td><a class="link-accent" data-asset="linux-deb" data-dl="linux-deb" data-filename="linux-deb" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-amd64.deb">rust-mesh-linux-amd64.deb</a> <span class="mono" style="font-size:0.76rem;color:var(--text-tertiary)" data-size="linux-deb"></span></td>
+                  <td><button class="btn btn-outline btn-sm" type="button" data-sha="linux-deb">SHA256</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Linux (Fedora / RHEL)</strong></td>
+                  <td>Paquet <code>.rpm</code> + service <code>systemd</code></td>
+                  <td><a class="link-accent" data-asset="linux-rpm" data-dl="linux-rpm" data-filename="linux-rpm" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-amd64.rpm">rust-mesh-linux-amd64.rpm</a> <span class="mono" style="font-size:0.76rem;color:var(--text-tertiary)" data-size="linux-rpm"></span></td>
+                  <td><button class="btn btn-outline btn-sm" type="button" data-sha="linux-rpm">SHA256</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Linux (Arch Linux)</strong></td>
+                  <td>Paquet <code>.pkg.tar.zst</code> (<code>pacman -U</code>)</td>
+                  <td><a class="link-accent" data-asset="linux-arch" data-dl="linux-arch" data-filename="linux-arch" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-amd64.pkg.tar.zst">rust-mesh-linux-amd64.pkg.tar.zst</a> <span class="mono" style="font-size:0.76rem;color:var(--text-tertiary)" data-size="linux-arch"></span></td>
+                  <td><button class="btn btn-outline btn-sm" type="button" data-sha="linux-arch">SHA256</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Linux (Archive statique)</strong></td>
+                  <td>Archive <code>.tar.gz</code> (binaire + script)</td>
+                  <td><a class="link-accent" data-asset="linux-tar" data-dl="linux-tar" data-filename="linux-tar" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-x86_64.tar.gz">rust-mesh-linux-x86_64.tar.gz</a> <span class="mono" style="font-size:0.76rem;color:var(--text-tertiary)" data-size="linux-tar"></span></td>
+                  <td><button class="btn btn-outline btn-sm" type="button" data-sha="linux-tar">SHA256</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Windows 10 / 11 (x86_64)</strong></td>
+                  <td>Installeur NSIS <code>.exe</code> (silencieux Intune <code>/S</code>)</td>
+                  <td><a class="link-accent" data-asset="windows-setup" data-dl="windows-exe" data-filename="windows-setup" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-windows-x86_64-setup.exe">rust-mesh-windows-x86_64-setup.exe</a> <span class="mono" style="font-size:0.76rem;color:var(--text-tertiary)" data-size="windows-setup"></span></td>
+                  <td><button class="btn btn-outline btn-sm" type="button" data-sha="windows-setup">SHA256</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Windows (Archive portable)</strong></td>
+                  <td>Archive <code>.zip</code> (<code>mesh.exe</code> + <code>wintun.dll</code>)</td>
+                  <td><a class="link-accent" data-asset="windows-zip" data-dl="windows-zip" data-filename="windows-zip" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-windows-x86_64.zip">rust-mesh-windows-x86_64.zip</a> <span class="mono" style="font-size:0.76rem;color:var(--text-tertiary)" data-size="windows-zip"></span></td>
+                  <td><button class="btn btn-outline btn-sm" type="button" data-sha="windows-zip">SHA256</button></td>
+                </tr>
+                <tr>
+                  <td><strong>macOS 12+ (Universel)</strong></td>
+                  <td>Image <code>.dmg</code> Apple Silicon &amp; Intel + <code>launchd</code></td>
+                  <td><a class="link-accent" data-asset="macos-dmg" data-dl="macos-dmg" data-filename="macos-dmg" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-macos-universal.dmg">rust-mesh-macos-universal.dmg</a> <span class="mono" style="font-size:0.76rem;color:var(--text-tertiary)" data-size="macos-dmg"></span></td>
+                  <td><button class="btn btn-outline btn-sm" type="button" data-sha="macos-dmg">SHA256</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Android 8+ (ARM64)</strong></td>
+                  <td>APK signé direct (<code>VpnService</code> JNI Rust)</td>
+                  <td><a class="link-accent" data-asset="android-apk" data-dl="android-apk" data-filename="android-apk" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-android.apk">rust-mesh-android.apk</a> <span class="mono" style="font-size:0.76rem;color:var(--text-tertiary)" data-size="android-apk"></span></td>
+                  <td><button class="btn btn-outline btn-sm" type="button" data-sha="android-apk">SHA256</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Audit &amp; Traçabilité</strong></td>
+                  <td>Condensats SHA-256 &amp; inventaire SBOM CycloneDX 1.5</td>
+                  <td><a class="link-accent" data-dl="sha256sums" href="https://vpn.mortier.live/downloads/SHA256SUMS">SHA256SUMS</a> · <a class="link-accent" data-dl="sbom-cyclonedx" href="/mvm/sbom.cdx.json">sbom.cdx.json</a></td>
+                  <td><span class="badge">CycloneDX</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Principales commandes CLI</h3>
+          <pre><code># Initialiser un nouveau réseau maillé et générer un code d'invitation (avec QR mobile)
+mesh init --network prod-eu
+mesh invite --role endpoint --qr
+
+# Enrôler un poste ou serveur et inspecter les tunnels post-quantiques actifs
+sudo mesh join "https://vpn.mortier.live/d/&lt;mesh_id&gt;#..."
+mesh status
+
+# Activer un nœud de sortie (Exit Node) ou approuver une session de support distant
+mesh exit use auto
+mesh consent approve --session &lt;id&gt; --ttl 30m
+
+# Isoler en moins d'une seconde un poste compromis (maintien du canal forensic Admin)
+mesh quarantine isolate &lt;node_id&gt; --reason "alerte-edr"
+
+# Signer hors ligne et déployer un paquet applicatif vérifié Ed25519 + SHA-256
+mesh fleet sign ./paquet-metier.deb --key admin-signing.key
+mesh fleet apply ./paquet-metier.deb.manifest.toml --target tag:workstation</code></pre>
+        </section>
+
+        <!-- Chapitre 5 : Benchmarks reproductibles & Qualification v0.16.6 -->
+        <section class="doc-chapter" id="qualification">
+          <span id="benchmarks"></span>
+          <h2>5. Benchmarks reproductibles &amp; Qualification v0.16.6</h2>
+          <p>
+            Les performances publiées ont été mesurées hors émulation sur une grappe Kubernetes <strong>k3s à 3 votants Raft / FROST 2-sur-3</strong> (Debian 13 x86_64, noyau Linux 6.12+, interfaces 2.5GbE/10GbE, <code>MTU 1420</code>), un poste Linux et deux smartphones Android en 4G cellulaire (<em>OnePlus 9</em> Android 17 et <em>Crosscall Core-T4</em> Android 10, Wi-Fi coupé).
+          </p>
+
+          <h3>Protocole de reproduction</h3>
+          <pre><code># Banc automatisé en espaces réseau isolés (ip netns)
+./rust-mesh/scripts/bench-throughput.sh
+
+# Débit TCP multi-flux (30 s, 4 flux parallèles) et gigue ICMP
+iperf3 -c 10.73.0.2 -t 30 -P 4
+ping -D -i 0.2 -c 100 10.73.0.2
+
+# Empreinte mémoire résidente réelle au repos et latence de quarantaine
+grep VmRSS /proc/$(pidof mesh)/status
+mesh quarantine isolate &lt;node_id&gt; --benchmark</code></pre>
+
+          <div class="table-responsive" style="margin:18px 0 26px">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Scénario mesuré</th>
+                  <th>Débit / Valeur constatée</th>
+                  <th>Latence / Observation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>P2P Direct LAN (WireGuard + ML-KEM-768)</strong></td>
+                  <td><strong>~3,40 Gbit/s</strong> (vs 3,42 Gbit/s sans PQ)</td>
+                  <td>RTT &lt; 0,4 ms · gigue &lt; 0,3 ms · surcoût KEX PQ +1,4 ms / heure</td>
+                </tr>
+                <tr>
+                  <td><strong>P2P Cellulaire 4G vers 4G Direct IPv6</strong></td>
+                  <td><strong>4,49 Mbit/s</strong> (transfert <code>HTTP 206</code> SHA-256)</td>
+                  <td>RTT 61-82 ms (4G-4G) · 39-56 ms (4G-k3s) · 0 % perte paquet</td>
+                </tr>
+                <tr>
+                  <td><strong>Repli Relais WSS TLS 1.3 (TCP :443)</strong></td>
+                  <td><strong>~180 - 320 Mbit/s</strong></td>
+                  <td>+18 à 45 ms selon point de présence · 0 coupure TCP à la bascule</td>
+                </tr>
+                <tr>
+                  <td><strong>Empreinte démon &amp; Réactivité</strong></td>
+                  <td><strong>~8,2 Mio</strong> <code>VmRSS</code> · 4,5 Mo disque</td>
+                  <td>Démarrage &lt; 40 ms · handover Wi-Fi/4G &lt; 0,6 s · quarantaine <strong>112 ms</strong> · SSE <strong>10,6-35,1 ms</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Matrice de qualification des 10 domaines (v0.16.6 vers v1.0.0)</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Domaine technique</th>
+                  <th>Preuves validées en v0.16.6 &amp; critères de sortie v1.0.0</th>
+                  <th>Statut v0.16.6</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">01</td>
+                  <td><strong>Core VPN (<code>mvm-core</code>)</strong></td>
+                  <td>P2P IPv4/IPv6, double 4G directe (0 % perte), roaming Wi-Fi/4G &lt; 0,6 s, fichiers HTTP 206 SHA-256</td>
+                  <td><span class="badge badge-accent">Validé terrain</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">02</td>
+                  <td><strong>Cryptographie ML-KEM-768</strong></td>
+                  <td>Hybride X25519 + FIPS 203 (<code>derive_wg_psk</code>, 1 RTT <code>boot_id</code>, <code>ZeroizeOnDrop</code>) · audit tiers prévu pour v1.0.0</td>
+                  <td><span class="badge badge-accent">Validé terrain</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">03</td>
+                  <td><strong>Quorum Raft 3/3 &amp; FROST 2/3</strong></td>
+                  <td>RollingUpdate k3s 3/3 sans coupure, PRA <code>mesh recover --with-shares</code>, hot-plug SSE 10,6-35,1 ms (0 restart)</td>
+                  <td><span class="badge badge-accent">Validé terrain</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">04</td>
+                  <td><strong>Identité OIDC &amp; MDM</strong></td>
+                  <td>Keycloak/Entra ID RS256 PKCE, verrouillage <code>mdm-policy.toml</code> multi-mesh <code>Fleet</code>, mode silencieux Intune <code>/S</code></td>
+                  <td><span class="badge">Qualifié E2E</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">05</td>
+                  <td><strong>Bouclier L4 &amp; SIEM</strong></td>
+                  <td><code>OutboundFlowTable</code> stateful, profils Santé DICOM, quarantaine 112 ms + canal forensic Admin, Syslog/CEF</td>
+                  <td><span class="badge">Qualifié E2E</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">06</td>
+                  <td><strong>Passerelle Egress DNSSEC</strong></td>
+                  <td>Validation DNSSEC <code>AD=1</code>, SNI TLS 1.3 PQ <code>X25519MLKEM768</code> &gt; MTU 1280 sans MITM, blocage IP brutes &amp; DoH/DoT</td>
+                  <td><span class="badge">Qualifié E2E</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">07</td>
+                  <td><strong>Gestion de Parc (<code>app-fleet</code>)</strong></td>
+                  <td>Signature Ed25519 + SHA-256 <code>mesh fleet sign</code> et déploiement <em>fail-closed</em> sur postes <code>Endpoint</code></td>
+                  <td><span class="badge">Qualifié E2E</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">08</td>
+                  <td><strong>Multi-OS &amp; Console GUI</strong></td>
+                  <td>Paquets Linux/Android et console loopback anti-CSRF · signature finale d'installeurs Windows/macOS pour v1.0.0</td>
+                  <td><span class="badge">Qualifié E2E</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">09</td>
+                  <td><strong>Performance &amp; Endurance</strong></td>
+                  <td>Banc reproductible ~3,40 Gbit/s LAN PQ et ~8,2 Mio VmRSS · campagne d'endurance longue durée avant v1.0.0</td>
+                  <td><span class="badge">Qualifié E2E</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">10</td>
+                  <td><strong>Support, Collab P2P &amp; SI Souverain</strong></td>
+                  <td>Consentement Ed25519 VNC <code>:5900</code>, WebRTC <code>strict_overlay_only</code> et <code>si-souverain --mesh-ip</code> sans port exposé</td>
+                  <td><span class="badge">Qualifié E2E</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="table-foot-note">
+            Historique détaillé des livraisons : <a class="link-accent" href="/mvm/changelog">consulter le journal des versions (Changelog) &rarr;</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 MVM (Mortier VPN Mesh) · v0.16.7 · Édité en France</span>
+      <div class="footer-links">
+        <a href="https://github.com/cyrillemortier/mvm" rel="noopener">Code source (GitHub)</a>
+        <a href="/mvm/">Offres &amp; Tarifs</a>
+        <a href="/mvm/licence">Conditions de licence</a>
+        <a href="/mvm/changelog">Changelog</a>
+        <a href="/mvm/mentions-legales">Mentions légales</a>
+        <a href="/mvm/.well-known/security.txt">security.txt</a>
+        <a href="/mvm/contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/mvm/theme.js?v=0.16.13"></script>
+</body>
+</html>

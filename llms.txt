@@ -1,0 +1,42 @@
+# MVM — Mortier VPN Mesh (v0.16.6)
+
+> Un seul agent léger écrit en Rust Edition 2024 (~4,5 Mo disque, ~8,2 Mio VmRSS au repos) pour votre réseau privé maillé chiffré de bout en bout (WireGuard + ML-KEM-768 / NIST FIPS 203), l'administration des postes et la sécurité Zero-Trust, sans ouverture de port entrant sur les sites protégés. Édité en France.
+
+## Architecture Principale & Modules (v0.16.6)
+
+- **Socle `mvm-core` (`Validé terrain · v0.16.6`)** :
+  - Maillage direct pair-à-pair IPv4/IPv6 (LAN, WAN, cellulaire 4G/5G avec exclusion automatique 464XLAT `192.0.0.0/24`), découverte sans port entrant (`Blind Discover` `vpn.mortier.live/d/<mesh_id>`, pod relais Kubernetes éphémère `scale-to-zero` ou ancre sur site), repli `< 0,5 s` vers le relais WSS TLS 1.3 chiffré de bout en bout sous CGNAT strict.
+  - Double encapsulation cryptographique : WireGuard (`X25519` + `ChaCha20-Poly1305`) + échange hybride post-quantique `ML-KEM-768` (FIPS 203) injecté en PSK dynamique (`derive_wg_psk`, resynchronisation 1 RTT `Hello.boot_id`).
+  - Plan de contrôle : consensus d'état linéaire **Raft** (`openraft`, 3 nœuds RAM) formellement séparé de la signature à seuil Ed25519 **FROST** (`frost-ed25519`, RFC 9591, seuil 2-sur-3 sans clé racine sur disque).
+  - Services intégrés : Split-DNS privé, Exit Node IPv4/NAT66 IPv6, accès SSH gouverné par `ServiceGuard` & `known_hosts` Ed25519, transfert de fichiers P2P (`HTTP 206` + SHA-256) et roaming mobile bidirectionnel `Wi-Fi <-> 4G` (`< 0,6 s`).
+- **Modules signés Ed25519 activables à chaud par certificat `LicenseCert` SSE (`10,6 à 35,1 ms`, zéro redémarrage PID, tous `Qualifié E2E · v0.16.6`)** :
+  - `ext-support` (`+2,50 € HT/poste/mois`, `+16 Mio` RAM en session) : bureau à distance `remote-desktop` avec consentement utilisateur signé Ed25519 (`mesh consent`) + console graphique locale `mesh-admin-gui` (loopback, jeton 256 bits, anti-CSRF).
+  - `ext-identity-fleet` (`+2,50 € HT/poste/mois`, `+5 Mio` RAM) : SSO OIDC RS256/PKCE (Keycloak, Entra ID), verrouillage `mdm-policy.toml` (dont mode `Fleet`), déploiement silencieux Intune (`/S`), distribution de paquets signés `mesh fleet sign/apply` (Ed25519 + SHA-256 *fail-closed*) et inventaire de parc.
+  - `ext-shield-siem` (`+3,00 € HT/poste/mois`, `+2 Mio` RAM) : pare-feu L4 stateful dans le dataplane (`OutboundFlowTable`), profils métier (ex. Santé DICOM `:11112`), quarantaine réseau `< 1 s` (`112 ms` mesurés) avec canal forensic `Admin -> Poste isolé`, audit signé exporté en JSONL, Syslog RFC 5424 et CEF.
+  - `infra-egress` (`+25,00 € HT/passerelle/mois`, 1 incluse dans Zero-Trust) : proxy DNS avec validation DNSSEC (`AD=1`), listes RPZ/AdGuard et inspection passive SNI TLS 1.3 **sans MITM** compatible `ClientHello` Post-Quantiques `X25519MLKEM768` > `MTU 1280`, blocage IP brutes TLS `:443` / HTTP `:80` et DoH/DoT.
+  - `ext-collab` (`+2,00 € HT/utilisateur/mois`, `+18 Mio` RAM en appel) : messagerie `P2pChatEnvelope` et appels WebRTC signés Ed25519/OIDC avec validation ICE `strict_overlay_only` (aucun STUN/TURN externe ni fuite d'IP).
+  - `infra-si-souverain` (`Sur devis`) : génération déclarative `mesh si-souverain init --mesh-ip <ip_overlay>` liant exclusivement Unbound, Caddy, Keycloak, Stalwart et Matrix/Element à l'interface privée du mesh (`0` port exposé sur `0.0.0.0` ou LAN).
+
+## Formules & Tarification (HT, -15 % en facturation annuelle)
+
+- **Personnel** : **0 € / mois** jusqu'à 10 appareils personnels (hors usage commercial).
+- **MVM Core** : **3,50 € HT / poste / mois** (minimum mensuel **29 € HT**) — socle VPN maillé post-quantique complet.
+- **MVM Workplace** : **7,50 € HT / poste / mois** (minimum mensuel **59 € HT**) — `MVM Core` + `ext-support` + `ext-identity-fleet`.
+- **MVM Zero-Trust** : **12,00 € HT / poste / mois** (minimum mensuel **140 € HT**) — `MVM Workplace` + `ext-shield-siem` + fédération multi-sites & quorum Raft/FROST + **1 passerelle Egress DNSSEC incluse**.
+
+## Navigation Canonique (3 Pages FR & EN)
+
+- **Français** :
+  - [Offres & Tarifs](https://vpn.mortier.live/)
+  - [Documentation Technique](https://vpn.mortier.live/doc)
+  - [Contact & Essai 14 jours](https://vpn.mortier.live/contact)
+  - Annexes : [Conditions de licence](https://vpn.mortier.live/licence) · [Notices Open-Source](https://vpn.mortier.live/THIRD-PARTY-NOTICES.txt) · [SBOM CycloneDX 1.5](https://vpn.mortier.live/sbom.cdx.json) · [Changelog](https://vpn.mortier.live/changelog) · [Mentions légales](https://vpn.mortier.live/mentions-legales) · [security.txt](https://vpn.mortier.live/.well-known/security.txt)
+- **English** :
+  - [Plans & Pricing](https://vpn.mortier.live/en/)
+  - [Technical Documentation](https://vpn.mortier.live/en/doc)
+  - [Contact & 14-Day Trial](https://vpn.mortier.live/en/contact)
+  - Appendix: [License Terms](https://vpn.mortier.live/en/license) · [Changelog](https://vpn.mortier.live/en/changelog)
+
+## English Summary
+
+**MVM (Mortier VPN Mesh) v0.16.6** is a single lightweight Rust Edition 2024 agent (`~8.2 MiB` idle RAM) uniting end-to-end encrypted peer-to-peer mesh networking (WireGuard + NIST FIPS 203 `ML-KEM-768`), endpoint administration, and Zero-Trust micro-segmentation with zero inbound firewall ports. Free for personal non-commercial use up to 10 devices; business plans start at **MVM Core** (€3.50/endpoint/mo, min. €29), **MVM Workplace** (€7.50/endpoint/mo, min. €59), and **MVM Zero-Trust** (€12.00/endpoint/mo, min. €140, 1 DNSSEC Egress gateway included), with -15% on annual billing and 14-day business trials via `contact@mortier.live`.
