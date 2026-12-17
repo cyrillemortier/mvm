@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Open Core License Terms &amp; Ed25519 Certificate — MVM (Mortier VPN Mesh) v0.16.7</title>
+  <meta name="description" content="MVM (Mortier VPN Mesh) v0.16.7 Open Core &amp; 100% Auditable Source licensing: Apache-2.0 core primitives and contrib/ connectors, Source-Available Enterprise modules (LicenseRef-RustMesh-Proprietary), and Ed25519 LicenseCert." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://vpn.mortier.live/en/license" />
+  <link rel="alternate" hreflang="fr" href="https://vpn.mortier.live/licence" />
+  <link rel="alternate" hreflang="en" href="https://vpn.mortier.live/en/license" />
+  <link rel="alternate" hreflang="x-default" href="https://vpn.mortier.live/licence" />
+  <meta property="og:title" content="Open Core License Terms — MVM (Mortier VPN Mesh)" />
+  <meta property="og:url" content="https://vpn.mortier.live/en/license" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/theme.css?v=0.16.13" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/en/">
+        <img class="brand-logo" src="/icon.svg" alt="" width="24" height="24" />
+        <span class="brand-title">MVM</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/en/">Plans &amp; Pricing</a>
+        <a href="/en/#download">Download</a>
+        <a href="/en/doc">Documentation</a>
+        <a href="/en/contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm nav-dl-cta" href="/en/#download" data-dl="nav-cta">Download</a>
+        <div class="lang-switch" aria-label="Language">
+          <a href="/licence">FR</a>
+          <a href="/en/license" class="active">EN</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="subpage">
+    <div class="container">
+      <div class="page-hero">
+        <span class="eyebrow">Open Core &amp; 100% Auditable Code · Apache-2.0 + LicenseRef-RustMesh-Proprietary · v0.16.7</span>
+        <h1>Open Core licensing and cryptographic <code>LicenseCert</code></h1>
+        <p>
+          <strong>MVM (Mortier VPN Mesh)</strong> is published by <strong>Cyrille Mortier (mortier.live)</strong>. 100% of the repository source code is publicly available on <a class="link-accent" href="https://github.com/cyrillemortier/mvm" rel="noopener">GitHub (cyrillemortier/mvm)</a> for full cryptographic auditability, cleanly split between an open-source <code>Apache-2.0</code> foundation and <em>Source-Available</em> Enterprise modules.
+        </p>
+        <div class="cta-row" style="margin-top:20px">
+          <a class="btn btn-primary" href="/en/#calculator">Estimate pricing</a>
+          <a class="btn btn-outline" href="/en/contact">Request a 14-day trial</a>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <section class="card">
+          <span class="badge badge-accent" style="margin-bottom:10px">Open Source · Apache-2.0</span>
+          <h2 style="font-size:1.15rem;margin-bottom:10px">Core Primitives, IPC, Clients &amp; <code>contrib/</code></h2>
+          <p style="font-size:0.9rem">
+            Core cryptographic primitives, local IPC, OS wrappers, and community integrations are licensed under the permissive <strong>Apache License, Version 2.0</strong> (<code>LICENSE-APACHE</code>):
+          </p>
+          <ul>
+            <li><strong>Primitives &amp; local IPC</strong>: <code>mesh-core</code>, <code>mesh-crypto</code> (Ed25519, X25519, <code>ML-KEM-768</code>, FROST), and <code>mesh-ipc</code> (scoped Unix socket <code>/run/rust-mesh/meshd.sock</code>).</li>
+            <li><strong>Client OS adapters</strong>: <code>mesh-android</code> (Rust JNI), <code>mesh-tray</code>, and <code>mesh-winsvc</code>.</li>
+            <li><strong>Community ecosystem <code>contrib/</code></strong>: Home Assistant Add-on, Jeedom daemon plugin, MikroTik RouterOS v7 (<code>container.npk</code>), and OpenWrt (<code>procd</code>).</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <span class="badge" style="margin-bottom:10px">Source-Available · LicenseRef-RustMesh-Proprietary</span>
+          <h2 style="font-size:1.15rem;margin-bottom:10px">Enterprise Modules &amp; Control Tower</h2>
+          <p style="font-size:0.9rem">
+            Enterprise governance modules, B2B administration, and control plane crates (<code>mesh-modules</code>, <code>mesh-oidc</code>, <code>mesh-egress</code>, <code>mesh-audit</code>, <code>mesh-admin-gui</code>, <code>mesh-raft</code>, <code>mesh-tower</code>, <code>mesh-daemon</code>, <code>mesh-agent</code>…) are published under <code>LICENSE-ENTERPRISE</code>:
+          </p>
+          <ul>
+            <li><strong>100% public &amp; auditable code</strong>: free rights to read, perform CISO security audits, and compile locally for testing or Pull Request contributions.</li>
+            <li><strong>Free Personal Use (€0)</strong>: up to <strong>10 devices</strong> for strictly non-commercial personal use, plus a <strong>14-day business evaluation</strong>.</li>
+            <li><strong>Production Business / MSP Use</strong>: requires an active commercial subscription and an Ed25519-signed <code>LicenseCert</code> (5-year security patch support included).</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <section class="card">
+          <h2 style="font-size:1.15rem;margin-bottom:10px">Technical operation of <code>LicenseCert</code></h2>
+          <p>
+            Each business subscription issues an Ed25519-signed JSON certificate (<code>rmlic1...</code>) pushed live over SSE in under 2 seconds without restarting <code>mvm-core</code>:
+          </p>
+          <pre style="margin-top:12px"><code>{
+  "network_id": "RM-84F2-9A1C",
+  "plan": "workplace",
+  "max_nodes": 50,
+  "valid_until": "2027-12-31T23:59:59Z",
+  "features": {
+    "mesh_core": true,
+    "remote_support": true,
+    "identity_fleet": true,
+    "shield_siem": false,
+    "p2p_collab": false,
+    "egress_gateways": 0
+  }
+}</code></pre>
+        </section>
+
+        <section class="card">
+          <h2 style="font-size:1.15rem;margin-bottom:10px">License != Security &amp; Operational Reversibility</h2>
+          <ul>
+            <li><strong>License != Security</strong>: the <code>features</code> map unlocks commercial availability of a signed module. It never replaces or bypasses a member certificate, asymmetric role, signed user consent, or <em>fail-closed</em> ACL replicated by Raft/FROST.</li>
+            <li><strong>Minimal anonymous counter</strong>: only the aggregate active endpoint count attached to a random network ID is verified; no hostnames, internal IPs, or user identities leave your infrastructure.</li>
+            <li><strong>Continuity &amp; reversibility</strong>: contract expiration never causes an abrupt production outage. A <strong>7-day full-speed grace period</strong> applies first, followed by a <strong>512 Kbps</strong> SSH administration channel allowing clean renewal or controlled decommissioning.</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="doc-callout" style="margin:0">
+        <h2 style="font-size:1.05rem;margin-bottom:8px">SPDX Identifiers, Trademarks &amp; Third-Party Components</h2>
+        <p style="font-size:0.86rem">
+          Copyright © 2026 Cyrille Mortier — mortier.live. Repository SPDX identifiers: <code>Apache-2.0</code> (core primitives &amp; <code>contrib/</code>, see <code>LICENSE-APACHE</code>) and <code>LicenseRef-RustMesh-Proprietary</code> (Enterprise modules &amp; <code>mesh-tower</code>, see <code>LICENSE-ENTERPRISE</code>). The <strong>MVM</strong> and <strong>Mortier VPN Mesh</strong> marks and shield logo are governed by <code>TRADEMARK.md</code> (explicitly permitting descriptive <em>"Community plug-in for MVM"</em> attribution). The embedded permissive open-source inventory (<a class="link-accent" href="/THIRD-PARTY-NOTICES.txt"><code>THIRD-PARTY-NOTICES.txt</code></a>) and <a class="link-accent" href="/en/doc#sbom">CycloneDX 1.5 SBOM</a> (<a class="link-accent" href="/sbom.cdx.json"><code>sbom.cdx.json</code></a>) are publicly auditable. Licensing inquiries: <a class="link-accent" href="mailto:contact@mortier.live">contact@mortier.live</a>.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 MVM (Mortier VPN Mesh) · v0.16.7 · Built in France</span>
+      <div class="footer-links">
+        <a href="https://github.com/cyrillemortier/mvm" rel="noopener">Source Code (GitHub)</a>
+        <a href="/en/">Plans &amp; Pricing</a>
+        <a href="/en/doc">Documentation</a>
+        <a href="/en/changelog">Changelog</a>
+        <a href="/mentions-legales">Legal notice</a>
+        <a href="/.well-known/security.txt">security.txt</a>
+        <a href="/en/contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/theme.js?v=0.16.13"></script>
+</body>
+</html>

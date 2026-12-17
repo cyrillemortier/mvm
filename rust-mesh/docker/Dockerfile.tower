@@ -1,0 +1,22 @@
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+# Contexte de build : la racine de rust-mesh  (docker build -f docker/Dockerfile.tower .)
+FROM rust:1.100-bookworm@sha256:75d26c23c24cc6ea1cdabf0714a6bff8fd7bf3248716043fd7ae86dac7f41b94 AS builder
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY crates ./crates
+RUN cargo build --release -p mesh-tower
+
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 10001 --home-dir /data --create-home tower
+COPY --from=builder /src/target/release/mesh-tower /usr/local/bin/mesh-tower
+ENV TOWER_DATA_DIR=/data \
+    TOWER_PUBLIC_ADDR=0.0.0.0:8080 \
+    TOWER_ADMIN_ADDR=0.0.0.0:8081 \
+    RUST_LOG=info
+USER 10001:10001
+VOLUME /data
+EXPOSE 8080 8081
+ENTRYPOINT ["mesh-tower"]

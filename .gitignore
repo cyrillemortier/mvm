@@ -1,0 +1,6 @@
+rust-mesh/target/
+rust-mesh/dist/
+rust-mesh/.cache/
+rust-mesh/android/.kotlin/
+rust-mesh/spikes/*/target/
+_gh_pages/

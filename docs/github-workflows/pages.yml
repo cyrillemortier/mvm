@@ -1,0 +1,82 @@
+# Déploiement automatique du site vitrine & documentation MVM (Mortier VPN Mesh) sur GitHub Pages.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Déploiement GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configuration de GitHub Pages
+        id: configure
+        uses: actions/configure-pages@v5
+
+      - name: Construction de l'arborescence statique (_gh_pages)
+        env:
+          BASE_PATH: ${{ steps.configure.outputs.base_path }}
+        run: |
+          set -euo pipefail
+          rm -rf _gh_pages
+          mkdir -p _gh_pages
+          cp -a site/. _gh_pages/
+          rm -rf \
+            _gh_pages/server \
+            _gh_pages/Dockerfile \
+            _gh_pages/nginx.conf \
+            _gh_pages/gen-manifest.py
+          cp rust-mesh/assets/icon.svg _gh_pages/icon.svg
+          cp rust-mesh/docs/sbom.cdx.json _gh_pages/sbom.cdx.json
+          touch _gh_pages/.nojekyll
+
+          if [ -n "${BASE_PATH}" ]; then
+            python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          base = os.environ.get("BASE_PATH", "").rstrip("/")
+          if base:
+              attr_re = re.compile(r'\b(href|src)="/(?!/)([^"]*)"')
+              for p in Path("_gh_pages").rglob("*.html"):
+                  txt = p.read_text(encoding="utf-8")
+                  txt = attr_re.sub(lambda m: f'{m.group(1)}="{base}/{m.group(2)}"', txt)
+                  p.write_text(txt, encoding="utf-8")
+          PY
+          fi
+
+          for page in doc contact licence changelog mentions-legales; do
+            mkdir -p "_gh_pages/${page}"
+            cp "_gh_pages/${page}.html" "_gh_pages/${page}/index.html"
+          done
+
+          for en_page in doc contact license changelog; do
+            mkdir -p "_gh_pages/en/${en_page}"
+            cp "_gh_pages/en/${en_page}.html" "_gh_pages/en/${en_page}/index.html"
+          done
+
+      - name: Empaquetage du site statique (_gh_pages)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_gh_pages"
+
+      - name: Déploiement sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

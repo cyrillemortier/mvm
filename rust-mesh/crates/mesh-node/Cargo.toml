@@ -1,0 +1,29 @@
+[package]
+name = "mesh-node"
+description = "État local d'un nœud (clés, config, certificat) et enrôlement (init, request, admit, join)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+libc.workspace = true
+mesh-core.workspace = true
+mesh-crypto.workspace = true
+mesh-audit.workspace = true
+mesh-dataplane.workspace = true
+mesh-proto.workspace = true
+mesh-oidc.workspace = true
+tokio.workspace = true
+anyhow.workspace = true
+hex.workspace = true
+serde.workspace = true
+toml.workspace = true
+ipnet.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+ureq = { version = "3.5", default-features = false, features = ["rustls"] }
+
+[dev-dependencies]
+ring = "0.17"
+base64.workspace = true
+serde_json.workspace = true

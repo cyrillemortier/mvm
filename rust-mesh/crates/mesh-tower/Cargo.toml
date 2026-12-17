@@ -1,0 +1,31 @@
+[package]
+name = "mesh-tower"
+description = "Tour de contrôle de licences rust-mesh (certificats Ed25519, heartbeat anonyme, push SSE temps réel, console admin)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "mesh-tower"
+path = "src/main.rs"
+
+[dependencies]
+mesh-core.workspace = true
+mesh-crypto.workspace = true
+mesh-proto.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+base64.workspace = true
+hex.workspace = true
+sha2.workspace = true
+zeroize.workspace = true
+axum = { version = "0.8", features = ["json", "ws"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+
+[dev-dependencies]
+tempfile = "3"

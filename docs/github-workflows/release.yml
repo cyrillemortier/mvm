@@ -1,0 +1,301 @@
+# Release GitHub Actions — compilation parallèle multi-plateforme (Linux amd64/arm64, Windows,
+# macOS arm64 + universel, APK Android signé) et publication automatique de la GitHub Release.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag à construire (ex: v0.16.7)"
+        required: false
+        default: "v0.16.7"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: "stable"
+  WINTUN_VERSION: "0.14.1"
+  WINTUN_SHA256: "07c256185d6ee3652e09fa55c0b673e2624b565e02c4b9091c79ca7d2f24ef51"
+
+jobs:
+  version:
+    name: Validation du tag semver
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${INPUT_TAG:-v0.10.4}"
+          fi
+          VER="${TAG#v}"
+          echo "$VER" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Tag non semver : $TAG"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+  linux-amd64:
+    name: Build Linux x86_64
+    needs: [version]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "rust-mesh -> target"
+          shared-key: "release-linux-amd64"
+      - name: Compilation mesh-agent (x86_64-unknown-linux-gnu)
+        working-directory: rust-mesh
+        run: cargo build --release -p mesh-agent
+      - name: Empaquetage Linux x86_64
+        run: |
+          TAG="${{ needs.version.outputs.tag }}"
+          mkdir -p out
+          cp rust-mesh/target/release/mesh out/mesh-linux-amd64
+          chmod +x out/mesh-linux-amd64
+          tar -C rust-mesh -czf "out/rust-mesh-${TAG}-linux-x86_64.tar.gz" \
+            --transform 's,^target/release/,,' target/release/mesh packaging/linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-amd64
+          path: out/
+
+  linux-arm64:
+    name: Build Linux arm64
+    needs: [version]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installation toolchain croisée aarch64
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: aarch64-unknown-linux-gnu
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "rust-mesh -> target"
+          shared-key: "release-linux-arm64"
+      - name: Compilation mesh-agent (aarch64-unknown-linux-gnu)
+        working-directory: rust-mesh
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+        run: cargo build --release --target aarch64-unknown-linux-gnu -p mesh-agent
+      - name: Empaquetage Linux arm64
+        run: |
+          TAG="${{ needs.version.outputs.tag }}"
+          mkdir -p out
+          cp rust-mesh/target/aarch64-unknown-linux-gnu/release/mesh out/mesh-linux-arm64
+          chmod +x out/mesh-linux-arm64
+          tar -C rust-mesh -czf "out/rust-mesh-${TAG}-linux-arm64.tar.gz" \
+            --transform 's,^target/aarch64-unknown-linux-gnu/release/,,' \
+            target/aarch64-unknown-linux-gnu/release/mesh packaging/linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-arm64
+          path: out/
+
+  windows:
+    name: Build Windows x86_64
+    needs: [version]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installation MinGW-w64
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends gcc-mingw-w64-x86-64 zip unzip curl
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: x86_64-pc-windows-gnu
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "rust-mesh -> target"
+          shared-key: "release-windows"
+      - name: Compilation Windows (mesh, mesh-service, mesh-tray)
+        working-directory: rust-mesh
+        run: cargo build --release --target x86_64-pc-windows-gnu -p mesh-agent -p mesh-winsvc -p mesh-tray
+      - name: Empaquetage Windows (exe + wintun + scripts)
+        run: |
+          set -e
+          TAG="${{ needs.version.outputs.tag }}"
+          curl -sSfLo wintun.zip "https://www.wintun.net/builds/wintun-${WINTUN_VERSION}.zip"
+          echo "${WINTUN_SHA256}  wintun.zip" | sha256sum -c
+          unzip -q wintun.zip
+          P="rust-mesh-${TAG}-windows-x86_64"
+          mkdir -p "$P" out
+          cp rust-mesh/target/x86_64-pc-windows-gnu/release/mesh.exe out/mesh-windows-amd64.exe
+          cp rust-mesh/target/x86_64-pc-windows-gnu/release/{mesh.exe,mesh-service.exe,mesh-tray.exe} "$P/"
+          cp wintun/bin/amd64/wintun.dll "$P/"
+          cp rust-mesh/packaging/windows/* "$P/"
+          zip -qr "out/${P}.zip" "$P"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: out/
+
+  macos:
+    name: Build macOS (arm64 & Universal DMG)
+    needs: [version]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "rust-mesh -> target"
+          shared-key: "release-macos"
+      - name: Compilation native macOS (arm64 + x86_64)
+        working-directory: rust-mesh
+        run: |
+          cargo build --release --target aarch64-apple-darwin -p mesh-agent
+          cargo build --release --target x86_64-apple-darwin -p mesh-agent
+      - name: Création du binaire arm64 et du DMG universel
+        run: |
+          set -e
+          TAG="${{ needs.version.outputs.tag }}"
+          mkdir -p out
+          cp rust-mesh/target/aarch64-apple-darwin/release/mesh out/mesh-macos-arm64
+          chmod +x out/mesh-macos-arm64
+          STAGE="$(mktemp -d)/rust-mesh"
+          mkdir -p "$STAGE"
+          lipo -create \
+            rust-mesh/target/aarch64-apple-darwin/release/mesh \
+            rust-mesh/target/x86_64-apple-darwin/release/mesh \
+            -output "$STAGE/mesh"
+          chmod +x "$STAGE/mesh"
+          cp rust-mesh/packaging/macos/com.rustmesh.agent.plist rust-mesh/packaging/macos/*.command "$STAGE/"
+          [ -f rust-mesh/packaging/macos/VolumeIcon.icns ] && cp rust-mesh/packaging/macos/VolumeIcon.icns "$STAGE/.VolumeIcon.icns"
+          cat > "$STAGE/LISEZMOI.txt" <<TXT
+          rust-mesh pour macOS (Intel et Apple Silicon).
+          1. Double-cliquer sur Installer.command (clic droit > Ouvrir si macOS bloque : application non signée).
+          2. Dans un terminal : mesh join <invitation>, puis mesh status.
+          Désinstaller : Desinstaller.command.
+          TXT
+          hdiutil create -volname "rust-mesh" -srcfolder "$STAGE" -ov -format UDZO "out/rust-mesh-${TAG}-macos-universal.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: out/
+
+  android:
+    name: Build APK Android
+    needs: [version]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "rust-mesh -> target"
+          shared-key: "release-android"
+      - name: Compilation JNI & APK Android (signé avec ANDROID_KEYSTORE_B64 ou keystore debug)
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_CERT_SHA256: "22:FD:18:ED:FF:A9:1E:5E:8D:81:B1:B2:D9:F5:E8:FD:BB:C9:E9:20:23:86:79:4F:71:54:2F:1A:2C:BC:20:48"
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.version.outputs.tag }}"
+          VER="${{ needs.version.outputs.version }}"
+          export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          signed_with_secret=0
+          if [ -n "${ANDROID_KEYSTORE_B64:-}" ]; then
+            ks=$(mktemp "${RUNNER_TEMP:-/tmp}/android-ks.XXXXXX")
+            trap 'rm -f "$ks"' EXIT
+            printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$ks"
+            export ANDROID_KEYSTORE_FILE="$ks"
+            signed_with_secret=1
+            echo "Keystore Android chargé depuis le secret ANDROID_KEYSTORE_B64"
+          else
+            ks=$(mktemp "${RUNNER_TEMP:-/tmp}/android-debug-ks.XXXXXX")
+            trap 'rm -f "$ks"' EXIT
+            rm -f "$ks"
+            keytool -genkeypair -v -keystore "$ks" -storepass android -alias androiddebugkey \
+              -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+            export ANDROID_KEYSTORE_FILE="$ks"
+            echo "Secret ANDROID_KEYSTORE_B64 absent : utilisation d'un keystore debug généré"
+          fi
+          cd rust-mesh
+          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 \
+            -o android/app/src/main/jniLibs build --release -p mesh-android
+          find android/app/src/main/jniLibs -name "*.so" ! -name "libmesh_android.so" -delete
+          cd android
+          gradle --no-daemon assembleDebug
+          cd ../..
+          mkdir -p out
+          APK_SRC="rust-mesh/android/app/build/outputs/apk/debug/app-debug.apk"
+          cp "$APK_SRC" "out/rust-mesh-${TAG}-android.apk"
+          cp "$APK_SRC" "out/rust-mesh-${VER}-android.apk"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          if [ -n "$APKSIGNER" ]; then
+            got=$("$APKSIGNER" verify --print-certs "out/rust-mesh-${TAG}-android.apk" \
+                  | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 | tr 'a-f' 'A-F')
+            echo "Empreinte SHA-256 du signataire de l'APK : $got"
+            if [ "$signed_with_secret" = 1 ] && [ -n "${ANDROID_CERT_SHA256:-}" ]; then
+              want=$(echo "$ANDROID_CERT_SHA256" | tr -d ': ' | tr 'a-f' 'A-F')
+              if [ "$got" != "$want" ]; then
+                echo "ERREUR : empreinte APK ($got) != ANDROID_CERT_SHA256 ($want)"
+                exit 1
+              fi
+            fi
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: out/
+
+  publish:
+    name: Publication GitHub Release
+    permissions:
+      contents: write
+    needs: [version, linux-amd64, linux-arm64, windows, macos, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Génération de SHA256SUMS
+        run: |
+          cd artifacts
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+      - name: Publication de la Release GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: "rust-mesh ${{ needs.version.outputs.tag }}"
+          generate_release_notes: true
+          files: artifacts/*

@@ -1,0 +1,82 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/mesh-core",
+    "crates/mesh-egress",
+    "crates/mesh-crypto",
+    "crates/mesh-audit",
+    "crates/mesh-proto",
+    "crates/mesh-dataplane",
+    "crates/mesh-platform",
+    "crates/mesh-oidc",
+    "crates/mesh-node",
+    "crates/mesh-raft",
+    "crates/mesh-ipc",
+    "crates/mesh-web",
+    "crates/mesh-daemon",
+    "crates/mesh-agent",
+    "crates/mesh-android",
+    "crates/mesh-winsvc",
+    "crates/mesh-tray",
+    "crates/mesh-tower",
+    "crates/mesh-modules",
+    "crates/mesh-admin-gui",
+]
+
+[workspace.package]
+version = "0.16.7"
+edition = "2024"
+license = "LicenseRef-MVM-Enterprise"
+repository = "https://github.com/cyrillemortier/mvm"
+homepage = "https://vpn.mortier.live"
+
+[workspace.dependencies]
+mesh-core = { path = "crates/mesh-core" }
+mesh-egress = { path = "crates/mesh-egress" }
+mesh-crypto = { path = "crates/mesh-crypto" }
+mesh-audit = { path = "crates/mesh-audit" }
+mesh-proto = { path = "crates/mesh-proto" }
+mesh-dataplane = { path = "crates/mesh-dataplane" }
+mesh-platform = { path = "crates/mesh-platform" }
+mesh-oidc = { path = "crates/mesh-oidc" }
+mesh-node = { path = "crates/mesh-node" }
+mesh-ipc = { path = "crates/mesh-ipc" }
+mesh-daemon = { path = "crates/mesh-daemon" }
+mesh-web = { path = "crates/mesh-web" }
+mesh-raft = { path = "crates/mesh-raft" }
+mesh-modules = { path = "crates/mesh-modules" }
+
+windows-service = "0.8"
+tray-icon = { version = "0.26", default-features = false }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_UI_WindowsAndMessaging"] }
+
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+ciborium = "0.2"
+base64 = "0.23"
+hex = "0.4"
+getrandom = "0.4"
+zeroize = { version = "1", features = ["derive"] }
+fips203 = "0.4"
+sha2 = "0.11"
+ed25519-dalek = { version = "3", features = ["zeroize"] }
+boringtun = { version = "0.7", default-features = false }
+tun-rs = { version = "2.8", features = ["async_tokio"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "io-util", "fs"] }
+ipnet = { version = "2", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+jni = "0.22"
+socket2 = "0.6"
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

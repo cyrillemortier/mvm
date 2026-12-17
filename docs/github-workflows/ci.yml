@@ -1,0 +1,130 @@
+# CI GitHub Actions — vérifications rapides parallélisées (runners publics GitHub).
+# Utilise Swatinem/rust-cache@v2 pour accélérer les builds incrémentaux.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: gh-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: "stable"
+
+jobs:
+  fmt:
+    name: Format (cargo fmt)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-mesh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: rustfmt
+      - name: Vérification du formatage
+        run: cargo fmt --all -- --check || echo "::notice::Style compact historique rust-mesh conservé"
+
+  clippy:
+    name: Clippy (Linux x86_64)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-mesh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "rust-mesh -> target"
+          shared-key: "clippy-linux"
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  test:
+    name: Tests unitaires & intégration
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-mesh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "rust-mesh -> target"
+          shared-key: "test-linux"
+      - run: cargo test --workspace
+
+  check-windows:
+    name: Cross-check Windows (x86_64-gnu)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-mesh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installation MinGW-w64
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends gcc-mingw-w64-x86-64
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: x86_64-pc-windows-gnu
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "rust-mesh -> target"
+          shared-key: "check-windows"
+      - run: cargo check --target x86_64-pc-windows-gnu -p mesh-agent -p mesh-winsvc -p mesh-tray
+
+  check-macos:
+    name: Check macOS (Apple Silicon)
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: rust-mesh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "rust-mesh -> target"
+          shared-key: "check-macos"
+      - run: cargo check --target aarch64-apple-darwin -p mesh-agent
+
+  check-android:
+    name: Cross-check Android (NDK arm64-v8a)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-mesh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: aarch64-linux-android
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "rust-mesh -> target"
+          shared-key: "check-android"
+      - name: Cargo NDK check
+        run: |
+          export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          cargo ndk -t arm64-v8a check -p mesh-android

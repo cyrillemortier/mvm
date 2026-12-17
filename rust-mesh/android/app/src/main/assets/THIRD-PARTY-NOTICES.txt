@@ -1,0 +1,1436 @@
+==============================================================================
+MVM (Mortier VPN Mesh / rust-mesh) — THIRD-PARTY OPEN-SOURCE NOTICES
+==============================================================================
+
+MVM (Mortier VPN Mesh) est distribué sous licence commerciale propriétaire
+(LicenseRef-RustMesh-Proprietary, voir le fichier LICENSE).
+
+Les exécutables MVM intègrent des bibliothèques open-source sous licences
+permissives (0 composant GPL, AGPL ou LGPL imposé). Conformément aux termes
+de ces licences, le présent document recense l'intégralité des composants
+tiers embarqués, leurs auteurs, leurs dépôts sources et leurs identifiants
+SPDX officiels (textes complets consultables sur https://spdx.org/licenses/).
+
+------------------------------------------------------------------------------
+1. SYNTHÈSE DES LICENCES RUST (359 dépendances externes auditées)
+------------------------------------------------------------------------------
+  - MIT OR Apache-2.0                                    : 212 crate(s)
+  - MIT                                                  :  59 crate(s)
+  - Apache-2.0 OR MIT                                    :  37 crate(s)
+  - Apache-2.0                                           :   8 crate(s)
+  - BSD-3-Clause                                         :   6 crate(s)
+  - Unlicense OR MIT                                     :   6 crate(s)
+  - Zlib OR Apache-2.0 OR MIT                            :   4 crate(s)
+  - Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT  :   3 crate(s)
+  - ISC                                                  :   3 crate(s)
+  - BSD-2-Clause                                         :   2 crate(s)
+  - BSD-2-Clause OR Apache-2.0 OR MIT                    :   2 crate(s)
+  - MIT OR Apache-2.0 OR BSD-1-Clause                    :   2 crate(s)
+  - MIT OR Apache-2.0 OR LGPL-2.1-or-later               :   2 crate(s)
+  - MIT OR Zlib OR Apache-2.0                            :   2 crate(s)
+  - (Apache-2.0 OR MIT) AND BSD-3-Clause                 :   1 crate(s)
+  - (MIT OR Apache-2.0) AND Unicode-3.0                  :   1 crate(s)
+  - 0BSD OR MIT OR Apache-2.0                            :   1 crate(s)
+  - Apache-2.0 AND ISC                                   :   1 crate(s)
+  - Apache-2.0 AND MIT                                   :   1 crate(s)
+  - Apache-2.0 OR BSL-1.0                                :   1 crate(s)
+  - Apache-2.0 OR ISC OR MIT                             :   1 crate(s)
+  - CDLA-Permissive-2.0                                  :   1 crate(s)
+  - MIT AND BSD-3-Clause                                 :   1 crate(s)
+  - Zlib                                                 :   1 crate(s)
+  - Zlib OR MIT OR Apache-2.0                            :   1 crate(s)
+
+------------------------------------------------------------------------------
+2. COMPOSANTS SYSTÈME & SDK PAR PLATEFORME
+------------------------------------------------------------------------------
+  * Windows — Wintun 0.14.1 (wintun.dll, pilote TUN signé WHQL)
+    Auteur  : WireGuard LLC (https://www.wintun.net/)
+    Licence : Wintun Prebuilt Binary Redistribution License
+    Notice  : Binaire officiel précompilé non modifié (SHA-256 :
+              07c256185d6ee3652e09fa55c0b673e2624b565e02c4b9091c79ca7d2f24ef51).
+              « WireGuard » est une marque déposée de Jason A. Donenfeld.
+              MVM est un logiciel indépendant non affilié à WireGuard LLC.
+
+  * Windows — Installeur NSIS 3 (Nullsoft Scriptable Install System)
+    Licence : Zlib / libpng (https://spdx.org/licenses/Zlib.html)
+
+  * Android — Bibliothèques Jetpack AndroidX & Kotlin Standard Library
+    Composants : androidx.core:core-ktx 1.15.0 et dépendances transitives,
+                 org.jetbrains.kotlin:kotlin-stdlib 2.0.21, kotlinx-coroutines
+    Licence    : Apache-2.0 (https://spdx.org/licenses/Apache-2.0.html)
+
+  * Android — Module optionnel de lecture QR Code (Google Code Scanner)
+    Composant : com.google.android.gms:play-services-code-scanner 16.1.0
+    Conditions : Google APIs / ML Kit Terms of Service (https://developers.google.com/ml-kit/terms)
+
+  * Serveur Web Vitrine (vpn-site-server)
+    Composant : Bibliothèque standard Go uniquement (0 dépendance externe)
+    Licence   : BSD-3-Clause (https://go.dev/LICENSE)
+
+------------------------------------------------------------------------------
+3. INVENTAIRE COMPLET DES CRATES RUST (359 composants)
+------------------------------------------------------------------------------
+* adler2 v2.0.1
+  SPDX   : 0BSD OR MIT OR Apache-2.0
+  Source : https://github.com/oyvindln/adler2
+  Auteurs: Jonas Schievink <jonasschievink@gmail.com>, oyvindln <oyvindln@users.noreply.github.com>
+* aead v0.5.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/traits
+  Auteurs: RustCrypto Developers
+* aead v0.6.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/traits
+  Auteurs: RustCrypto Developers
+* ahash v0.8.13
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/tkaitchuck/ahash
+  Auteurs: Tom Kaitchuck <Tom.Kaitchuck@gmail.com>
+* aho-corasick v1.1.5
+  SPDX   : Unlicense OR MIT
+  Source : https://github.com/BurntSushi/aho-corasick
+  Auteurs: Andrew Gallant <jamslam@gmail.com>
+* android_system_properties v0.1.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/nical/android_system_properties
+  Auteurs: Nicolas Silva <nical@fastmail.com>
+* anstream v1.0.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-cli/anstyle.git
+* anstyle v1.0.14
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-cli/anstyle.git
+* anstyle-parse v1.0.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-cli/anstyle.git
+* anstyle-query v1.1.5
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-cli/anstyle.git
+* anstyle-wincon v3.0.11
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-cli/anstyle.git
+* anyerror v0.1.13
+  SPDX   : Apache-2.0
+  Source : https://github.com/drmingdrmer/anyerror
+  Auteurs: Zhang Yanpo <drdr.xp@gmail.com>
+* anyhow v1.0.105
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/anyhow
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* arrayvec v0.7.8
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/bluss/arrayvec
+  Auteurs: bluss
+* async-channel v2.5.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/smol-rs/async-channel
+  Auteurs: Stjepan Glavina <stjepang@gmail.com>
+* async-task v4.7.1
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/smol-rs/async-task
+  Auteurs: Stjepan Glavina <stjepang@gmail.com>
+* atomic-polyfill v1.0.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/embassy-rs/atomic-polyfill
+  Auteurs: Dario Nieuwenhuis <dirbaio@dirbaio.net>
+* atomic-waker v1.1.2
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/smol-rs/atomic-waker
+  Auteurs: Stjepan Glavina <stjepang@gmail.com>, Contributors to futures-rs
+* autocfg v1.5.1
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/cuviper/autocfg
+  Auteurs: Josh Stone <cuviper@gmail.com>
+* axum v0.8.9
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/axum
+* axum-core v0.5.6
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/axum
+* base16ct v0.2.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/formats/tree/master/base16ct
+  Auteurs: RustCrypto Developers
+* base64 v0.22.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/marshallpierce/rust-base64
+  Auteurs: Marshall Pierce <marshall@mpierce.org>
+* base64 v0.23.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/marshallpierce/rust-base64
+  Auteurs: Marshall Pierce <marshall@mpierce.org>
+* bitflags v2.13.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/bitflags/bitflags
+  Auteurs: The Rust Project Developers
+* blake2 v0.10.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/hashes
+  Auteurs: RustCrypto Developers
+* block-buffer v0.10.4
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/utils
+  Auteurs: RustCrypto Developers
+* block-buffer v0.12.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/utils
+  Auteurs: RustCrypto Developers
+* block2 v0.6.2
+  SPDX   : MIT
+  Source : https://github.com/madsmtm/objc2
+  Auteurs: Mads Marquart <mads@marquart.dk>
+* blocking v1.7.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/smol-rs/blocking
+* boringtun v0.7.1
+  SPDX   : BSD-3-Clause
+  Source : https://github.com/cloudflare/boringtun
+  Auteurs: Noah Kennedy <nkennedy@cloudflare.com>, Andy Grover <agrover@cloudflare.com>, Jeff Hiner <jhiner@cloudflare.com>
+* borsh v1.8.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/near/borsh-rs
+  Auteurs: Near Inc <hello@near.org>
+* borsh-derive v1.8.1
+  SPDX   : Apache-2.0
+  Source : https://github.com/near/borsh-rs
+  Auteurs: Near Inc <hello@nearprotocol.com>
+* bumpalo v3.20.4
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/fitzgen/bumpalo
+  Auteurs: Nick Fitzgerald <fitzgen@gmail.com>
+* byte-unit v5.2.6
+  SPDX   : MIT
+  Source : https://github.com/magiclen/byte-unit
+  Auteurs: Magic Len <len@magiclen.org>
+* byteorder v1.5.0
+  SPDX   : Unlicense OR MIT
+  Source : https://github.com/BurntSushi/byteorder
+  Auteurs: Andrew Gallant <jamslam@gmail.com>
+* bytes v1.12.2
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/bytes
+  Auteurs: Carl Lerche <me@carllerche.com>, Sean McArthur <sean@seanmonstar.com>
+* cc v1.11.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/cc-rs
+* cfg-if v1.0.5
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/cfg-if
+  Auteurs: Alex Crichton <alex@alexcrichton.com>
+* cfg_aliases v0.2.2
+  SPDX   : MIT
+  Source : https://github.com/katharostech/cfg_aliases
+  Auteurs: Zicklag <zicklag@katharostech.com>
+* chacha20 v0.10.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/stream-ciphers
+  Auteurs: RustCrypto Developers
+* chacha20 v0.9.1
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/stream-ciphers
+  Auteurs: RustCrypto Developers
+* chacha20poly1305 v0.10.1
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/AEADs/tree/master/chacha20poly1305
+  Auteurs: RustCrypto Developers
+* chacha20poly1305 v0.11.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/AEADs
+  Auteurs: RustCrypto Developers
+* chrono v0.4.45
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/chronotope/chrono
+* ciborium v0.2.2
+  SPDX   : Apache-2.0
+  Source : https://github.com/enarx/ciborium
+  Auteurs: Nathaniel McCallum <npmccallum@profian.com>
+* ciborium-io v0.2.2
+  SPDX   : Apache-2.0
+  Source : https://github.com/enarx/ciborium
+  Auteurs: Nathaniel McCallum <npmccallum@profian.com>
+* ciborium-ll v0.2.2
+  SPDX   : Apache-2.0
+  Source : https://github.com/enarx/ciborium
+  Auteurs: Nathaniel McCallum <npmccallum@profian.com>
+* cipher v0.4.4
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/traits
+  Auteurs: RustCrypto Developers
+* cipher v0.5.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/traits
+  Auteurs: RustCrypto Developers
+* clap v4.6.9
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/clap-rs/clap
+* clap_builder v4.6.7
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/clap-rs/clap
+* clap_derive v4.6.9
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/clap-rs/clap
+* clap_lex v1.1.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/clap-rs/clap
+* cmov v0.5.4
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/utils
+  Auteurs: RustCrypto Developers
+* cobs v0.3.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/jamesmunns/cobs.rs
+  Auteurs: Allen Welkie <>, James Munns <james@onevariable.com>
+* colorchoice v1.0.5
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-cli/anstyle.git
+* combine v4.6.9
+  SPDX   : MIT
+  Source : https://github.com/Marwes/combine
+  Auteurs: Markus Westerlind <marwes91@gmail.com>
+* concurrent-queue v2.5.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/smol-rs/concurrent-queue
+  Auteurs: Stjepan Glavina <stjepang@gmail.com>, Taiki Endo <te316e89@gmail.com>, John Nunley <dev@notgull.net>
+* const-crc32-nostd v1.3.1
+  SPDX   : MIT
+  Source : https://git.shipyard.rs/jstrong/const-crc32
+  Auteurs: Jonathan Strong <jstrong@shipyard.rs>
+* const-oid v0.10.3
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/formats
+  Auteurs: RustCrypto Developers
+* core-foundation v0.10.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/servo/core-foundation-rs
+  Auteurs: The Servo Project Developers
+* core-foundation-sys v0.8.7
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/servo/core-foundation-rs
+  Auteurs: The Servo Project Developers
+* core_detect v1.0.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/thomcc/core_detect
+  Auteurs: Thom Chiovoloni <chiovolonit@gmail.com>
+* cpufeatures v0.2.17
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/utils
+  Auteurs: RustCrypto Developers
+* cpufeatures v0.3.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/utils
+  Auteurs: RustCrypto Developers
+* crc32fast v1.5.5
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/srijs/rust-crc32fast
+  Auteurs: Sam Rijs <srijs@airpost.net>, Alex Crichton <alex@alexcrichton.com>
+* critical-section v1.2.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-embedded/critical-section
+* crossbeam-channel v0.5.17
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/crossbeam-rs/crossbeam
+* crossbeam-utils v0.8.23
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/crossbeam-rs/crossbeam
+* crunchy v0.2.4
+  SPDX   : MIT
+  Source : https://github.com/eira-fransham/crunchy
+  Auteurs: Eira Fransham <jackefransham@gmail.com>
+* crypto-common v0.1.7
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/traits
+  Auteurs: RustCrypto Developers
+* crypto-common v0.2.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/traits
+  Auteurs: RustCrypto Developers
+* ctutils v0.4.8
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/utils
+  Auteurs: RustCrypto Developers
+* curve25519-dalek v4.1.3
+  SPDX   : BSD-3-Clause
+  Source : https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek
+  Auteurs: Isis Lovecruft <isis@patternsinthevoid.net>, Henry de Valence <hdevalence@hdevalence.ca>
+* curve25519-dalek v5.0.0
+  SPDX   : BSD-3-Clause
+  Source : https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek
+  Auteurs: Isis Lovecruft <isis@patternsinthevoid.net>, Henry de Valence <hdevalence@hdevalence.ca>
+* curve25519-dalek-derive v0.1.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dalek-cryptography/curve25519-dalek
+* data-encoding v2.11.1
+  SPDX   : MIT
+  Source : https://github.com/ia0/data-encoding
+* derive-getters v0.5.0
+  SPDX   : MIT
+  Source : https://git.sr.ht/~kvsari/derive-getters
+  Auteurs: Stephan Luther <stephan@kvsari.org>
+* derive_more v1.0.0
+  SPDX   : MIT
+  Source : https://github.com/JelteF/derive_more
+  Auteurs: Jelte Fennema <github-tech@jeltef.nl>
+* derive_more-impl v1.0.0
+  SPDX   : MIT
+  Source : https://github.com/JelteF/derive_more
+  Auteurs: Jelte Fennema <github-tech@jeltef.nl>
+* digest v0.10.7
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/traits
+  Auteurs: RustCrypto Developers
+* digest v0.11.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/traits
+  Auteurs: RustCrypto Developers
+* dispatch2 v0.3.1
+  SPDX   : Zlib OR Apache-2.0 OR MIT
+  Source : https://github.com/madsmtm/objc2
+  Auteurs: Mads Marquart <mads@marquart.dk>, Mary <mary@mary.zone>
+* document-features v0.2.12
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/slint-ui/document-features
+  Auteurs: Slint Developers <info@slint.dev>
+* dpi v0.1.2
+  SPDX   : Apache-2.0 AND MIT
+  Source : https://github.com/rust-windowing/winit
+* dyn-clone v1.0.20
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/dyn-clone
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* ed25519 v3.0.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/signatures
+  Auteurs: RustCrypto Developers
+* ed25519-dalek v3.0.0
+  SPDX   : BSD-3-Clause
+  Source : https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek
+  Auteurs: isis lovecruft <isis@patternsinthevoid.net>, Tony Arcieri <bascule@gmail.com>, Michael Rosenberg <michael@mrosenberg.pub>
+* either v1.19.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rayon-rs/either
+* embedded-io v0.4.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/embassy-rs/embedded-io
+* embedded-io v0.6.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-embedded/embedded-hal
+* encoding_rs v0.8.44
+  SPDX   : (Apache-2.0 OR MIT) AND BSD-3-Clause
+  Source : https://github.com/hsivonen/encoding_rs
+  Auteurs: Henri Sivonen <hsivonen@hsivonen.fi>
+* equivalent v1.0.3
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/indexmap-rs/equivalent
+* errno v0.3.15
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/lambda-fairy/rust-errno
+  Auteurs: Chris Wong <lambda.fairy@gmail.com>, Dan Gohman <dev@sunfishcode.online>
+* event-listener v5.4.2
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/smol-rs/event-listener
+  Auteurs: Stjepan Glavina <stjepang@gmail.com>, John Nunley <dev@notgull.net>
+* event-listener-strategy v0.5.4
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/smol-rs/event-listener-strategy
+  Auteurs: John Nunley <dev@notgull.net>
+* fastrand v2.5.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/smol-rs/fastrand
+  Auteurs: Stjepan Glavina <stjepang@gmail.com>
+* fdeflate v0.3.7
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/image-rs/fdeflate
+  Auteurs: The image-rs Developers
+* fiat-crypto v0.2.9
+  SPDX   : MIT OR Apache-2.0 OR BSD-1-Clause
+  Source : https://github.com/mit-plv/fiat-crypto
+  Auteurs: Fiat Crypto library authors <jgross@mit.edu>
+* fiat-crypto v0.3.0
+  SPDX   : MIT OR Apache-2.0 OR BSD-1-Clause
+  Source : https://github.com/mit-plv/fiat-crypto
+  Auteurs: Fiat Crypto library authors <jgross@mit.edu>
+* find-msvc-tools v0.1.15
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/cc-rs
+* fips203 v0.4.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/integritychain/fips203
+  Auteurs: Eric Schorn <eschorn@integritychain.com>
+* flate2 v1.1.11
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/flate2-rs
+  Auteurs: Alex Crichton <alex@alexcrichton.com>, Josh Triplett <josh@joshtriplett.org>
+* flume v0.12.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/zesterer/flume
+  Auteurs: Joshua Barretto <joshua.s.barretto@gmail.com>
+* form_urlencoded v1.2.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/servo/rust-url
+  Auteurs: The rust-url developers
+* frost-core v3.0.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/ZcashFoundation/frost
+  Auteurs: Deirdre Connolly <durumcrustulum@gmail.com>, Chelsea Komlo <me@chelseakomlo.com>, Conrado Gouvea <conradoplg@gmail.com>, Natalie Eskinazi <natalie@znfd.org>
+* frost-ed25519 v3.0.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/ZcashFoundation/frost
+  Auteurs: Deirdre Connolly <durumcrustulum@gmail.com>, Chelsea Komlo <me@chelseakomlo.com>, Conrado Gouvea <conradoplg@gmail.com>, Natalie Eskinazi <natalie@znfd.org>
+* frost-rerandomized v3.0.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/ZcashFoundation/frost
+  Auteurs: Deirdre Connolly <durumcrustulum@gmail.com>, Chelsea Komlo <me@chelseakomlo.com>, Conrado Gouvea <conradoplg@gmail.com>, Natalie Eskinazi <natalie@znfd.org>
+* futures v0.3.34
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/futures-rs
+* futures-channel v0.3.34
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/futures-rs
+* futures-core v0.3.34
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/futures-rs
+* futures-executor v0.3.34
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/futures-rs
+* futures-io v0.3.34
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/futures-rs
+* futures-lite v2.6.1
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/smol-rs/futures-lite
+  Auteurs: Stjepan Glavina <stjepang@gmail.com>, Contributors to futures-rs
+* futures-macro v0.3.34
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/futures-rs
+* futures-sink v0.3.34
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/futures-rs
+* futures-task v0.3.34
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/futures-rs
+* futures-util v0.3.34
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/futures-rs
+* generic-array v0.14.7
+  SPDX   : MIT
+  Source : https://github.com/fizyk20/generic-array.git
+  Auteurs: Bartłomiej Kamiński <fizyk20@gmail.com>, Aaron Trent <novacrazy@gmail.com>
+* getifaddrs v0.6.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/mmastrac/getifaddrs
+  Auteurs: Matt Mastracci <matthew@mastracci.com>
+* getrandom v0.2.17
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-random/getrandom
+  Auteurs: The Rand Project Developers
+* getrandom v0.3.4
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-random/getrandom
+  Auteurs: The Rand Project Developers
+* getrandom v0.4.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-random/getrandom
+  Auteurs: The Rand Project Developers
+* half v2.7.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/VoidStarKat/half-rs
+  Auteurs: Kathryn Long <squeeself@gmail.com>
+* hash32 v0.2.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/japaric/hash32
+  Auteurs: Jorge Aparicio <jorge@japaric.io>
+* hashbrown v0.17.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/hashbrown
+* heapless v0.7.17
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/japaric/heapless
+  Auteurs: Jorge Aparicio <jorge@japaric.io>, Per Lindgren <per.lindgren@ltu.se>, Emil Fresk <emil.fresk@gmail.com>
+* heck v0.5.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/withoutboats/heck
+* hex v0.4.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/KokaKiwi/rust-hex
+  Auteurs: KokaKiwi <kokakiwi@kokakiwi.net>
+* hmac v0.12.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/MACs
+  Auteurs: RustCrypto Developers
+* http v1.5.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/hyperium/http
+  Auteurs: Alex Crichton <alex@alexcrichton.com>, Carl Lerche <me@carllerche.com>, Sean McArthur <sean@seanmonstar.com>
+* http-body v1.1.0
+  SPDX   : MIT
+  Source : https://github.com/hyperium/http-body
+  Auteurs: Carl Lerche <me@carllerche.com>, Lucio Franco <luciofranco14@gmail.com>, Sean McArthur <sean@seanmonstar.com>
+* http-body-util v0.1.5
+  SPDX   : MIT
+  Source : https://github.com/hyperium/http-body
+  Auteurs: Carl Lerche <me@carllerche.com>, Lucio Franco <luciofranco14@gmail.com>, Sean McArthur <sean@seanmonstar.com>
+* httparse v1.10.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/seanmonstar/httparse
+  Auteurs: Sean McArthur <sean@seanmonstar.com>
+* httpdate v1.0.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/pyfisch/httpdate
+  Auteurs: Pyfisch <pyfisch@posteo.org>
+* hybrid-array v0.4.15
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/hybrid-array
+  Auteurs: RustCrypto Developers
+* hyper v1.13.0
+  SPDX   : MIT
+  Source : https://github.com/hyperium/hyper
+  Auteurs: Sean McArthur <sean@seanmonstar.com>
+* hyper-util v0.1.21
+  SPDX   : MIT
+  Source : https://github.com/hyperium/hyper-util
+  Auteurs: Sean McArthur <sean@seanmonstar.com>
+* iana-time-zone v0.1.65
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/strawlab/iana-time-zone
+  Auteurs: Andrew Straw <strawman@astraw.com>, René Kijewski <rene.kijewski@fu-berlin.de>, Ryan Lopopolo <rjl@hyperbo.la>
+* iana-time-zone-haiku v0.1.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/strawlab/iana-time-zone
+  Auteurs: René Kijewski <crates.io@k6i.de>
+* indexmap v2.14.2
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/indexmap-rs/indexmap
+* inout v0.1.4
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/utils
+  Auteurs: RustCrypto Developers
+* inout v0.2.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/utils
+  Auteurs: RustCrypto Developers
+* ip_network v0.4.1
+  SPDX   : BSD-2-Clause
+  Source : https://github.com/JakubOnderka/ip_network
+  Auteurs: Jakub Onderka <ahoj@jakubonderka.cz>
+* ip_network_table v0.2.0
+  SPDX   : BSD-2-Clause
+  Source : https://github.com/JakubOnderka/ip_network_table
+  Auteurs: Jakub Onderka <ahoj@jakubonderka.cz>
+* ip_network_table-deps-treebitmap v0.5.0
+  SPDX   : MIT
+  Source : https://github.com/JakubOnderka/treebitmap
+  Auteurs: Hroi Sigurdsson <hroi@asdf.dk>, Jakub Onderka <ahoj@jakubonderka.cz>
+* ipnet v2.12.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/krisprice/ipnet
+  Auteurs: Kris Price <kris@krisprice.nz>
+* is_terminal_polyfill v1.70.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/polyfill-rs/is_terminal_polyfill
+* itertools v0.14.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-itertools/itertools
+  Auteurs: bluss
+* itoa v1.0.19
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/itoa
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* jni v0.22.4
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/jni-rs/jni-rs
+  Auteurs: jni team
+* jni-macros v0.22.4
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/jni-rs/jni-rs
+* jni-sys v0.4.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/jni-rs/jni-sys
+  Auteurs: Steven Fackler <sfackler@gmail.com>, Robert Bragg <robert@sixbynine.org>
+* jni-sys-macros v0.4.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/jni-rs/jni-sys
+  Auteurs: Robert Bragg <robert@sixbynine.org>
+* js-sys v0.3.107
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys
+  Auteurs: The wasm-bindgen Developers
+* keccak v0.1.6
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/sponges/tree/master/keccak
+  Auteurs: RustCrypto Developers
+* keyboard-types v0.8.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-windowing/keyboard-types
+  Auteurs: Pyfisch <pyfisch@posteo.org>
+* lazy_static v1.5.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang-nursery/lazy-static.rs
+  Auteurs: Marvin Löbel <loebel.marvin@gmail.com>
+* libc v0.2.191
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/libc
+* libloading v0.9.1
+  SPDX   : ISC
+  Source : https://github.com/nagisa/rust_libloading/
+  Auteurs: Simonas Kazlauskas <libloading@kazlauskas.me>
+* litrs v1.1.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/LukasKalbertodt/litrs
+  Auteurs: Lukas Kalbertodt <lukas.kalbertodt@gmail.com>
+* lock_api v0.4.14
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/Amanieu/parking_lot
+  Auteurs: Amanieu d'Antras <amanieu@gmail.com>
+* log v0.4.35
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/log
+  Auteurs: The Rust Project Developers
+* maplit v1.0.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/bluss/maplit
+  Auteurs: bluss
+* matchers v0.2.0
+  SPDX   : MIT
+  Source : https://github.com/hawkw/matchers
+  Auteurs: Eliza Weisman <eliza@buoyant.io>
+* matchit v0.8.4
+  SPDX   : MIT AND BSD-3-Clause
+  Source : https://github.com/ibraheemdev/matchit
+  Auteurs: Ibraheem Ahmed <ibraheem@ibraheem.ca>
+* memchr v2.8.3
+  SPDX   : Unlicense OR MIT
+  Source : https://github.com/BurntSushi/memchr
+  Auteurs: Andrew Gallant <jamslam@gmail.com>, bluss
+* memoffset v0.9.1
+  SPDX   : MIT
+  Source : https://github.com/Gilnaa/memoffset
+  Auteurs: Gilad Naaman <gilad.naaman@gmail.com>
+* mime v0.3.18
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/hyperium/mime
+  Auteurs: Sean McArthur <sean@seanmonstar.com>
+* miniz_oxide v0.8.9
+  SPDX   : MIT OR Zlib OR Apache-2.0
+  Source : https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
+  Auteurs: Frommi <daniil.liferenko@gmail.com>, oyvindln <oyvindln@users.noreply.github.com>, Rich Geldreich richgel99@gmail.com
+* miniz_oxide v0.9.1
+  SPDX   : MIT OR Zlib OR Apache-2.0
+  Source : https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
+  Auteurs: Frommi <daniil.liferenko@gmail.com>, oyvindln <oyvindln@users.noreply.github.com>, Rich Geldreich richgel99@gmail.com
+* mio v1.2.5
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/mio
+  Auteurs: Carl Lerche <me@carllerche.com>, Thomas de Zeeuw <thomasdezeeuw@gmail.com>, Tokio Contributors <team@tokio.rs>
+* muda v0.21.2
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/tauri-apps/muda
+* multiversion_no_op v1.0.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/hsivonen/multiversion_no_op
+  Auteurs: Henri Sivonen <hsivonen@hsivonen.fi>
+* netconfig-rs v0.1.7
+  SPDX   : MIT
+  Source : https://github.com/tun-rs/netconfig-rs
+* netlink-packet-core v0.9.0
+  SPDX   : MIT
+  Source : https://github.com/rust-netlink/netlink-packet-core
+  Auteurs: Corentin Henry <corentinhenry@gmail.com>
+* netlink-packet-route v0.33.0
+  SPDX   : MIT
+  Source : https://github.com/rust-netlink/netlink-packet-route
+  Auteurs: Corentin Henry <corentinhenry@gmail.com>
+* netlink-packet-route v0.34.0
+  SPDX   : MIT
+  Source : https://github.com/rust-netlink/netlink-packet-route
+  Auteurs: Corentin Henry <corentinhenry@gmail.com>
+* netlink-sys v0.9.0
+  SPDX   : MIT
+  Source : https://github.com/rust-netlink/netlink-sys
+  Auteurs: Corentin Henry <corentinhenry@gmail.com>
+* nix v0.30.1
+  SPDX   : MIT
+  Source : https://github.com/nix-rust/nix
+  Auteurs: The nix-rust Project Developers
+* nix v0.31.4
+  SPDX   : MIT
+  Source : https://github.com/nix-rust/nix
+* nu-ansi-term v0.50.3
+  SPDX   : MIT
+  Source : https://github.com/nushell/nu-ansi-term
+  Auteurs: ogham@bsago.me, Ryan Scheel (Havvy) <ryan.havvy@gmail.com>, Josh Triplett <josh@joshtriplett.org>, The Nushell Project Developers
+* num-traits v0.2.19
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-num/num-traits
+  Auteurs: The Rust Project Developers
+* objc2 v0.6.5
+  SPDX   : MIT
+  Source : https://github.com/madsmtm/objc2
+  Auteurs: Mads Marquart <mads@marquart.dk>
+* objc2-app-kit v0.3.2
+  SPDX   : Zlib OR Apache-2.0 OR MIT
+  Source : https://github.com/madsmtm/objc2
+* objc2-core-foundation v0.3.2
+  SPDX   : Zlib OR Apache-2.0 OR MIT
+  Source : https://github.com/madsmtm/objc2
+* objc2-core-graphics v0.3.2
+  SPDX   : Zlib OR Apache-2.0 OR MIT
+  Source : https://github.com/madsmtm/objc2
+* objc2-encode v4.1.0
+  SPDX   : MIT
+  Source : https://github.com/madsmtm/objc2
+  Auteurs: Mads Marquart <mads@marquart.dk>
+* objc2-foundation v0.3.2
+  SPDX   : MIT
+  Source : https://github.com/madsmtm/objc2
+* once_cell v1.21.4
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/matklad/once_cell
+  Auteurs: Aleksey Kladov <aleksey.kladov@gmail.com>
+* once_cell_polyfill v1.70.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/polyfill-rs/once_cell_polyfill
+* opaque-debug v0.3.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/utils
+  Auteurs: RustCrypto Developers
+* openraft v0.9.26
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/datafuselabs/openraft
+  Auteurs: Databend Authors <opensource@datafuselabs.com>, Anthony Dodd <Dodd.AnthonyJosiah@gmail.com>
+* openraft-macros v0.9.26
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/datafuselabs/openraft
+  Auteurs: Databend Authors <opensource@datafuselabs.com>, Anthony Dodd <Dodd.AnthonyJosiah@gmail.com>
+* parking v2.2.1
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/smol-rs/parking
+  Auteurs: Stjepan Glavina <stjepang@gmail.com>, The Rust Project Developers
+* parking_lot v0.12.5
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/Amanieu/parking_lot
+  Auteurs: Amanieu d'Antras <amanieu@gmail.com>
+* parking_lot_core v0.9.12
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/Amanieu/parking_lot
+  Auteurs: Amanieu d'Antras <amanieu@gmail.com>
+* percent-encoding v2.3.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/servo/rust-url/
+  Auteurs: The rust-url developers
+* pin-project v1.2.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/taiki-e/pin-project
+* pin-project-internal v1.2.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/taiki-e/pin-project
+* pin-project-lite v0.2.18
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/taiki-e/pin-project-lite
+* piper v0.2.5
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/smol-rs/piper
+  Auteurs: Stjepan Glavina <stjepang@gmail.com>, John Nunley <dev@notgull.net>
+* png v0.18.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/image-rs/image-png
+  Auteurs: The image-rs Developers
+* poly1305 v0.8.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/universal-hashes
+  Auteurs: RustCrypto Developers
+* poly1305 v0.9.1
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/universal-hashes
+  Auteurs: RustCrypto Developers
+* portable-atomic v1.15.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/taiki-e/portable-atomic
+* postcard v1.2.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/jamesmunns/postcard
+  Auteurs: James Munns <james@onevariable.com>
+* ppv-lite86 v0.2.21
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/cryptocorrosion/cryptocorrosion
+  Auteurs: The CryptoCorrosion Contributors
+* proc-macro-crate v3.5.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/bkchr/proc-macro-crate
+  Auteurs: Bastian Köcher <git@kchr.de>
+* proc-macro2 v1.0.107
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/proc-macro2
+  Auteurs: David Tolnay <dtolnay@gmail.com>, Alex Crichton <alex@alexcrichton.com>
+* qrcode v0.15.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/kennytm/qrcode-rust
+  Auteurs: kennytm <kennytm@gmail.com>
+* quote v1.0.47
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/quote
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* r-efi v5.3.0
+  SPDX   : MIT OR Apache-2.0 OR LGPL-2.1-or-later
+  Source : https://github.com/r-efi/r-efi
+* r-efi v6.0.0
+  SPDX   : MIT OR Apache-2.0 OR LGPL-2.1-or-later
+  Source : https://github.com/r-efi/r-efi
+* rand v0.10.4
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-random/rand
+  Auteurs: The Rand Project Developers, The Rust Project Developers
+* rand v0.8.8
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-random/rand
+  Auteurs: The Rand Project Developers, The Rust Project Developers
+* rand v0.9.5
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-random/rand
+  Auteurs: The Rand Project Developers, The Rust Project Developers
+* rand_chacha v0.3.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-random/rand
+  Auteurs: The Rand Project Developers, The Rust Project Developers, The CryptoCorrosion Contributors
+* rand_chacha v0.9.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-random/rand
+  Auteurs: The Rand Project Developers, The Rust Project Developers, The CryptoCorrosion Contributors
+* rand_core v0.10.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-random/rand_core
+  Auteurs: The Rand Project Developers
+* rand_core v0.6.4
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-random/rand
+  Auteurs: The Rand Project Developers, The Rust Project Developers
+* rand_core v0.9.5
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-random/rand
+  Auteurs: The Rand Project Developers, The Rust Project Developers
+* redox_syscall v0.5.18
+  SPDX   : MIT
+  Source : https://gitlab.redox-os.org/redox-os/syscall
+  Auteurs: Jeremy Soller <jackpot51@gmail.com>
+* ref-cast v1.0.27
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/ref-cast
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* ref-cast-impl v1.0.27
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/ref-cast
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* regex-automata v0.4.19
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/regex
+  Auteurs: The Rust Project Developers, Andrew Gallant <jamslam@gmail.com>
+* regex-syntax v0.8.12
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/regex
+  Auteurs: The Rust Project Developers, Andrew Gallant <jamslam@gmail.com>
+* ring v0.17.14
+  SPDX   : Apache-2.0 AND ISC
+  Source : https://github.com/briansmith/ring
+* route_manager v0.2.18
+  SPDX   : Apache-2.0
+  Source : https://github.com/tun-rs/route_manager
+* rust_decimal v1.43.0
+  SPDX   : MIT
+  Source : https://github.com/paupino/rust-decimal
+  Auteurs: Paul Mason <paul@form1.co.nz>
+* rustc_version v0.4.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/djc/rustc-version-rs
+* rustls v0.23.46
+  SPDX   : Apache-2.0 OR ISC OR MIT
+  Source : https://github.com/rustls/rustls
+* rustls-pki-types v1.16.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rustls/pki-types
+* rustls-webpki v0.103.17
+  SPDX   : ISC
+  Source : https://github.com/rustls/webpki
+* rustversion v1.0.23
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/rustversion
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* ryu v1.0.23
+  SPDX   : Apache-2.0 OR BSL-1.0
+  Source : https://github.com/dtolnay/ryu
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* same-file v1.0.6
+  SPDX   : Unlicense OR MIT
+  Source : https://github.com/BurntSushi/same-file
+  Auteurs: Andrew Gallant <jamslam@gmail.com>
+* schemars v1.2.3
+  SPDX   : MIT
+  Source : https://github.com/GREsau/schemars
+  Auteurs: Graham Esau <gesau@hotmail.co.uk>
+* scopeguard v1.2.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/bluss/scopeguard
+  Auteurs: bluss
+* semver v1.0.28
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/semver
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* serde v1.0.229
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/serde-rs/serde
+  Auteurs: Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
+* serde_core v1.0.229
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/serde-rs/serde
+  Auteurs: Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
+* serde_derive v1.0.229
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/serde-rs/serde
+  Auteurs: Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
+* serde_json v1.0.154
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/serde-rs/json
+* serde_path_to_error v0.1.20
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/path-to-error
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* serde_spanned v1.1.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/toml-rs/toml
+* serde_urlencoded v0.7.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/nox/serde_urlencoded
+  Auteurs: Anthony Ramine <n.oxyde@gmail.com>
+* serdect v0.2.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/formats/tree/master/serdect
+  Auteurs: RustCrypto Developers
+* sha1 v0.10.7
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/hashes
+  Auteurs: RustCrypto Developers
+* sha1 v0.11.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/hashes
+  Auteurs: RustCrypto Developers
+* sha2 v0.10.9
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/hashes
+  Auteurs: RustCrypto Developers
+* sha2 v0.11.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/hashes
+  Auteurs: RustCrypto Developers
+* sha3 v0.10.9
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/hashes
+  Auteurs: RustCrypto Developers
+* sharded-slab v0.1.7
+  SPDX   : MIT
+  Source : https://github.com/hawkw/sharded-slab
+  Auteurs: Eliza Weisman <eliza@buoyant.io>
+* shlex v2.0.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/comex/rust-shlex
+  Auteurs: comex <comexk@gmail.com>, Fenhl <fenhl@fenhl.net>, Adrian Taylor <adetaylor@chromium.org>, Alex Touchet <alextouchet@outlook.com>, Daniel Parks <dp+git@oxidized.org>, Garrett Berg <googberg@gmail.com>
+* signal-hook-registry v1.4.8
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/vorner/signal-hook
+  Auteurs: Michal 'vorner' Vaner <vorner@vorner.cz>, Masaki Hara <ackie.h.gmai@gmail.com>
+* signature v3.0.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/traits
+  Auteurs: RustCrypto Developers
+* simd-adler32 v0.3.10
+  SPDX   : MIT
+  Source : https://github.com/mcountryman/simd-adler32
+  Auteurs: Marvin Countryman <me@maar.vin>
+* simd_cesu8 v1.2.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/seancroach/simd_cesu8
+  Auteurs: Sean C. Roach <me@seancroach.dev>
+* simdutf8 v0.1.5
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rusticstuff/simdutf8
+  Auteurs: Hans Kratz <hans@appfour.com>
+* slab v0.4.12
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/slab
+  Auteurs: Carl Lerche <me@carllerche.com>
+* smallvec v1.16.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/smallvec/smallvec
+  Auteurs: The Servo Project Developers
+* socket2 v0.6.5
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rust-lang/socket2
+  Auteurs: Alex Crichton <alex@alexcrichton.com>, Thomas de Zeeuw <thomasdezeeuw@gmail.com>
+* spin v0.9.9
+  SPDX   : MIT
+  Source : https://github.com/mvdnes/spin-rs.git
+  Auteurs: Mathijs van de Nes <git@mathijs.vd-nes.nl>, John Ericson <git@JohnEricson.me>, Joshua Barretto <joshua.s.barretto@gmail.com>
+* stable_deref_trait v1.2.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/storyyeller/stable_deref_trait
+  Auteurs: Robert Grosse <n210241048576@gmail.com>
+* strsim v0.11.1
+  SPDX   : MIT
+  Source : https://github.com/rapidfuzz/strsim-rs
+  Auteurs: Danny Guo <danny@dannyguo.com>, maxbachmann <oss@maxbachmann.de>
+* subtle v2.6.1
+  SPDX   : BSD-3-Clause
+  Source : https://github.com/dalek-cryptography/subtle
+  Auteurs: Isis Lovecruft <isis@patternsinthevoid.net>, Henry de Valence <hdevalence@hdevalence.ca>
+* syn v2.0.119
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/syn
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* syn v3.0.10
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/syn
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* sync_wrapper v1.0.2
+  SPDX   : Apache-2.0
+  Source : https://github.com/Actyx/sync_wrapper
+  Auteurs: Actyx AG <developer@actyx.io>
+* system-configuration-sys v0.6.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/mullvad/system-configuration-rs
+  Auteurs: Mullvad VPN
+* thiserror v1.0.69
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/thiserror
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* thiserror v2.0.21
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/thiserror
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* thiserror-impl v1.0.69
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/thiserror
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* thiserror-impl v2.0.21
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/dtolnay/thiserror
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* thread_local v1.1.10
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/Amanieu/thread_local-rs
+  Auteurs: Amanieu d'Antras <amanieu@gmail.com>
+* tokio v1.54.1
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/tokio
+  Auteurs: Tokio Contributors <team@tokio.rs>
+* tokio-macros v2.7.2
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/tokio
+  Auteurs: Tokio Contributors <team@tokio.rs>
+* tokio-rustls v0.26.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/rustls/tokio-rustls
+* tokio-tungstenite v0.29.0
+  SPDX   : MIT
+  Source : https://github.com/snapview/tokio-tungstenite
+  Auteurs: Daniel Abramov <dabramov@snapview.de>, Alexey Galakhov <agalakhov@snapview.de>
+* tokio-tungstenite v0.30.0
+  SPDX   : MIT
+  Source : https://github.com/snapview/tokio-tungstenite
+  Auteurs: Daniel Abramov <dabramov@snapview.de>, Alexey Galakhov <agalakhov@snapview.de>
+* toml v1.2.2+spec-1.1.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/toml-rs/toml
+* toml_datetime v1.1.3+spec-1.1.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/toml-rs/toml
+* toml_edit v0.25.20+spec-1.1.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/toml-rs/toml
+* toml_parser v1.1.6+spec-1.1.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/toml-rs/toml
+* toml_writer v1.2.0+spec-1.1.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/toml-rs/toml
+* tower v0.5.3
+  SPDX   : MIT
+  Source : https://github.com/tower-rs/tower
+  Auteurs: Tower Maintainers <team@tower-rs.com>
+* tower-layer v0.3.3
+  SPDX   : MIT
+  Source : https://github.com/tower-rs/tower
+  Auteurs: Tower Maintainers <team@tower-rs.com>
+* tower-service v0.3.3
+  SPDX   : MIT
+  Source : https://github.com/tower-rs/tower
+  Auteurs: Tower Maintainers <team@tower-rs.com>
+* tracing v0.1.44
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/tracing
+  Auteurs: Eliza Weisman <eliza@buoyant.io>, Tokio Contributors <team@tokio.rs>
+* tracing-attributes v0.1.31
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/tracing
+  Auteurs: Tokio Contributors <team@tokio.rs>, Eliza Weisman <eliza@buoyant.io>, David Barsky <dbarsky@amazon.com>
+* tracing-core v0.1.36
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/tracing
+  Auteurs: Tokio Contributors <team@tokio.rs>
+* tracing-futures v0.2.5
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/tracing
+  Auteurs: Eliza Weisman <eliza@buoyant.io>, Tokio Contributors <team@tokio.rs>
+* tracing-log v0.2.0
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/tracing
+  Auteurs: Tokio Contributors <team@tokio.rs>
+* tracing-subscriber v0.3.23
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/tracing
+  Auteurs: Eliza Weisman <eliza@buoyant.io>, David Barsky <me@davidbarsky.com>, Tokio Contributors <team@tokio.rs>
+* tray-icon v0.26.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/tauri-apps/tray-icon
+* tun-rs v2.8.18
+  SPDX   : Apache-2.0
+  Source : https://github.com/tun-rs/tun-rs
+  Auteurs: xmh0511, vnt-dev
+* tungstenite v0.29.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/snapview/tungstenite-rs
+  Auteurs: Alexey Galakhov, Daniel Abramov
+* tungstenite v0.30.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/snapview/tungstenite-rs
+  Auteurs: Alexey Galakhov, Daniel Abramov
+* typenum v1.20.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/paholg/typenum
+* unicode-ident v1.0.27
+  SPDX   : (MIT OR Apache-2.0) AND Unicode-3.0
+  Source : https://github.com/dtolnay/unicode-ident
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+* unicode-xid v0.2.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/unicode-rs/unicode-xid
+  Auteurs: erick.tryzelaar <erick.tryzelaar@gmail.com>, kwantam <kwantam@gmail.com>, Manish Goregaokar <manishsmail@gmail.com>
+* universal-hash v0.5.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/traits
+  Auteurs: RustCrypto Developers
+* universal-hash v0.6.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/RustCrypto/traits
+  Auteurs: RustCrypto Developers
+* untrusted v0.9.0
+  SPDX   : ISC
+  Source : https://github.com/briansmith/untrusted
+  Auteurs: Brian Smith <brian@briansmith.org>
+* ureq v3.5.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/algesten/ureq
+  Auteurs: Martin Algesten <martin@algesten.se>, Jacob Hoffman-Andrews <ureq@hoffman-andrews.com>
+* ureq-proto v0.7.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/algesten/ureq-proto
+  Auteurs: Martin Algesten <martin@algesten.se>
+* utf8-width v0.1.9
+  SPDX   : MIT
+  Source : https://github.com/magiclen/utf8-width
+  Auteurs: Magic Len <len@magiclen.org>
+* utf8-zero v0.8.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/algesten/utf8-zero
+  Auteurs: Simon Sapin <simon.sapin@exyr.org>, Martin Algesten <martin@algesten.se>
+* utf8parse v0.2.2
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/alacritty/vte
+  Auteurs: Joe Wilm <joe@jwilm.com>, Christian Duerr <contact@christianduerr.com>
+* validit v0.2.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/drmingdrmer/validit
+  Auteurs: Zhang Yanpo <drdr.xp@gmail.com>
+* valuable v0.1.1
+  SPDX   : MIT
+  Source : https://github.com/tokio-rs/valuable
+* version_check v0.9.5
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/SergioBenitez/version_check
+  Auteurs: Sergio Benitez <sb@sergio.bz>
+* visibility v0.1.1
+  SPDX   : Zlib OR MIT OR Apache-2.0
+  Source : https://github.com/danielhenrymantilla/visibility.rs
+  Auteurs: Daniel Henry-Mantilla <daniel.henry.mantilla@gmail.com>
+* walkdir v2.5.1
+  SPDX   : Unlicense OR MIT
+  Source : https://github.com/BurntSushi/walkdir
+  Auteurs: Andrew Gallant <jamslam@gmail.com>
+* wasi v0.11.1+wasi-snapshot-preview1
+  SPDX   : Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+  Source : https://github.com/bytecodealliance/wasi
+  Auteurs: The Cranelift Project Developers
+* wasip2 v1.0.4+wasi-0.2.12
+  SPDX   : Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+  Source : https://github.com/bytecodealliance/wasi-rs
+* wasm-bindgen v0.2.130
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/wasm-bindgen/wasm-bindgen
+  Auteurs: The wasm-bindgen Developers
+* wasm-bindgen-macro v0.2.130
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro
+  Auteurs: The wasm-bindgen Developers
+* wasm-bindgen-macro-support v0.2.130
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support
+  Auteurs: The wasm-bindgen Developers
+* wasm-bindgen-shared v0.2.130
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared
+  Auteurs: The wasm-bindgen Developers
+* webpki-roots v1.0.12
+  SPDX   : CDLA-Permissive-2.0
+  Source : https://github.com/rustls/webpki-roots
+* widestring v1.2.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/VoidStarKat/widestring-rs
+* winapi-util v0.1.11
+  SPDX   : Unlicense OR MIT
+  Source : https://github.com/BurntSushi/winapi-util
+  Auteurs: Andrew Gallant <jamslam@gmail.com>
+* windows v0.61.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows-collections v0.2.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+* windows-core v0.61.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows-future v0.2.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+* windows-implement v0.60.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+* windows-interface v0.59.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+* windows-link v0.1.3
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows-link v0.2.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+* windows-numerics v0.2.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+* windows-result v0.3.4
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows-service v0.8.1
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/mullvad/windows-service-rs
+  Auteurs: Mullvad VPN
+* windows-strings v0.4.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows-sys v0.52.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows-sys v0.61.2
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+* windows-targets v0.52.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows-threading v0.1.0
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows_aarch64_gnullvm v0.52.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows_aarch64_msvc v0.52.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows_i686_gnu v0.52.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows_i686_gnullvm v0.52.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows_i686_msvc v0.52.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows_x86_64_gnu v0.52.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows_x86_64_gnullvm v0.52.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* windows_x86_64_msvc v0.52.6
+  SPDX   : MIT OR Apache-2.0
+  Source : https://github.com/microsoft/windows-rs
+  Auteurs: Microsoft
+* winnow v1.0.5
+  SPDX   : MIT
+  Source : https://github.com/winnow-rs/winnow
+* winreg v0.56.0
+  SPDX   : MIT
+  Source : https://github.com/gentoo90/winreg-rs
+  Auteurs: Igor Shaula <gentoo90@gmail.com>
+* wit-bindgen v0.57.1
+  SPDX   : Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+  Source : https://github.com/bytecodealliance/wit-bindgen
+  Auteurs: Alex Crichton <alex@alexcrichton.com>
+* x25519-dalek v2.0.1
+  SPDX   : BSD-3-Clause
+  Source : https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek
+  Auteurs: Isis Lovecruft <isis@patternsinthevoid.net>, DebugSteven <debugsteven@gmail.com>, Henry de Valence <hdevalence@hdevalence.ca>
+* zerocopy v0.8.64
+  SPDX   : BSD-2-Clause OR Apache-2.0 OR MIT
+  Source : https://github.com/google/zerocopy
+* zerocopy-derive v0.8.64
+  SPDX   : BSD-2-Clause OR Apache-2.0 OR MIT
+  Source : https://github.com/google/zerocopy
+* zeroize v1.9.2
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/utils
+  Auteurs: The RustCrypto Project Developers
+* zeroize_derive v1.5.0
+  SPDX   : Apache-2.0 OR MIT
+  Source : https://github.com/RustCrypto/utils
+  Auteurs: The RustCrypto Project Developers
+* zlib-rs v0.6.8
+  SPDX   : Zlib
+  Source : https://github.com/trifectatechfoundation/zlib-rs
+* zmij v1.0.23
+  SPDX   : MIT
+  Source : https://github.com/dtolnay/zmij
+  Auteurs: David Tolnay <dtolnay@gmail.com>
+
+------------------------------------------------------------------------------
+4. RÉFÉRENCES CANONIQUES DES TEXTES DE LICENCES SPDX
+------------------------------------------------------------------------------
+  - Apache-2.0          : https://spdx.org/licenses/Apache-2.0.html
+  - MIT                 : https://spdx.org/licenses/MIT.html
+  - BSD-3-Clause        : https://spdx.org/licenses/BSD-3-Clause.html
+  - BSD-2-Clause        : https://spdx.org/licenses/BSD-2-Clause.html
+  - ISC                 : https://spdx.org/licenses/ISC.html
+  - Zlib                : https://spdx.org/licenses/Zlib.html
+  - BSL-1.0             : https://spdx.org/licenses/BSL-1.0.html
+  - Unicode-3.0         : https://spdx.org/licenses/Unicode-3.0.html
+  - CDLA-Permissive-2.0 : https://spdx.org/licenses/CDLA-Permissive-2.0.html
+  - 0BSD / Unlicense    : https://spdx.org/licenses/0BSD.html

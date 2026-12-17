@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=MVM Admin (Mortier VPN Mesh)
+GenericName=VPN Mesh Admin
+Comment=Console graphique d'administration MVM (sidecar PQ)
+Exec=mesh-admin-gui --open
+Icon=rust-mesh
+Terminal=false
+Categories=Network;Security;System;
+Keywords=vpn;wireguard;mesh;network;admin;mvm;

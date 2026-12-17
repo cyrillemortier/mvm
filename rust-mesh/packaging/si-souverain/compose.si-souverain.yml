@@ -1,0 +1,242 @@
+name: si-souverain
+
+# Tous les ports exposés sont préfixés par ${MESH_BIND_IP:?} (overlay WireGuard PQ uniquement).
+# Aucun port hôte n'est ouvert sur 0.0.0.0 ou sur Internet.
+
+services:
+  unbound:
+    image: mvance/unbound:1.21.0
+    restart: unless-stopped
+    ports:
+      - "${MESH_BIND_IP:?}:53:53/udp"
+      - "${MESH_BIND_IP:?}:53:53/tcp"
+    volumes:
+      - ./generated/unbound-si-souverain.conf:/opt/unbound/etc/unbound/unbound.conf:ro
+    networks:
+      - si-souverain-net
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "${MESH_BIND_IP:?}:443:443"
+    environment:
+      SI_SOUVERAIN_DOMAIN: ${SI_SOUVERAIN_DOMAIN:?}
+    command: >
+      sh -c 'cat <<EOF > /etc/caddy/Caddyfile
+      {
+        local_certs
+        auto_https disable_redirects
+      }
+      auth.${SI_SOUVERAIN_DOMAIN} {
+        tls internal
+        reverse_proxy keycloak:8443 {
+          transport http {
+            tls_insecure_skip_verify
+          }
+        }
+      }
+      cloud.${SI_SOUVERAIN_DOMAIN} {
+        tls internal
+        reverse_proxy nextcloud:80
+      }
+      office.${SI_SOUVERAIN_DOMAIN} {
+        tls internal
+        reverse_proxy collabora:9980
+      }
+      webmail.${SI_SOUVERAIN_DOMAIN} {
+        tls internal
+        reverse_proxy roundcube:80
+      }
+      chat.${SI_SOUVERAIN_DOMAIN} {
+        tls internal
+        reverse_proxy element-web:80
+      }
+      matrix.${SI_SOUVERAIN_DOMAIN} {
+        tls internal
+        reverse_proxy synapse:8008
+      }
+      EOF
+      caddy run --config /etc/caddy/Caddyfile'
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - si-souverain-net
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    # Aucun port hôte exposé : réseau interne uniquement
+    environment:
+      POSTGRES_USER: si_souverain
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: keycloak
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - si-souverain-net
+
+  lldap:
+    image: lldap/lldap:v0.6.0
+    restart: unless-stopped
+    environment:
+      LLDAP_JWT_SECRET: ${LLDAP_JWT_SECRET:?}
+      LLDAP_KEY_SEED: ${LLDAP_KEY_SEED:?}
+      LLDAP_LDAP_BASE_DN: dc=si-souverain,dc=local
+      LLDAP_LDAP_USER_PASS: ${LLDAP_LDAP_USER_PASS:?}
+      LLDAP_HTTP_URL: https://auth.${SI_SOUVERAIN_DOMAIN:?}
+    volumes:
+      - lldap_data:/data
+    networks:
+      - si-souverain-net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - lldap
+    command: start --import-realm --https-port=8443
+    ports:
+      - "${MESH_BIND_IP:?}:8443:8443"
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: si_souverain
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:?}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+      KC_HOSTNAME: https://auth.${SI_SOUVERAIN_DOMAIN:?}
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: "false"
+      KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/conf/tls.crt
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/conf/tls.key
+      SI_SOUVERAIN_ENTRA_ID_FEDERATION: ${SI_SOUVERAIN_ENTRA_ID_FEDERATION:-false}
+    volumes:
+      - ./generated/realm-si-souverain.json:/opt/keycloak/data/import/realm-si-souverain.json:ro
+    networks:
+      - si-souverain-net
+
+  collabora:
+    image: collabora/code:24.04.10.2.1
+    restart: unless-stopped
+    environment:
+      aliasgroup1: https://cloud.${SI_SOUVERAIN_DOMAIN:?}:443
+      username: admin
+      password: ${COLLABORA_ADMIN_PASSWORD:?}
+      extra_params: --o:ssl.enable=false --o:ssl.termination=true
+    networks:
+      - si-souverain-net
+
+  nextcloud:
+    image: nextcloud:30-apache
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - keycloak
+      - collabora
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: si_souverain
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD:?}
+      NEXTCLOUD_TRUSTED_DOMAINS: cloud.${SI_SOUVERAIN_DOMAIN:?}
+      OVERWRITEPROTOCOL: https
+      OIDC_CLIENT_ID: nextcloud
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET_NEXTCLOUD:?}
+      OIDC_ISSUER: https://auth.${SI_SOUVERAIN_DOMAIN:?}/realms/si-souverain
+      TALK_NO_EXTERNAL_STUN: "true"
+    volumes:
+      - nextcloud_data:/var/www/html
+    networks:
+      - si-souverain-net
+
+  stalwart:
+    image: stalwartlabs/mail-server:v0.10.3
+    restart: unless-stopped
+    depends_on:
+      - keycloak
+    ports:
+      - "${MESH_BIND_IP:?}:465:465"
+      - "${MESH_BIND_IP:?}:587:587"
+      - "${MESH_BIND_IP:?}:993:993"
+    environment:
+      SI_SOUVERAIN_DOMAIN: ${SI_SOUVERAIN_DOMAIN:?}
+      MSSANTE_EXTERNAL_ONLY: "true"
+    volumes:
+      - ./generated/stalwart-config.toml:/opt/stalwart-mail/etc/config.toml:ro
+      - stalwart_data:/opt/stalwart-mail/data
+    networks:
+      - si-souverain-net
+
+  roundcube:
+    image: roundcube/roundcubemail:1.6.9-apache
+    restart: unless-stopped
+    depends_on:
+      - stalwart
+      - keycloak
+    environment:
+      ROUNDCUBEMAIL_DEFAULT_HOST: tls://stalwart
+      ROUNDCUBEMAIL_DEFAULT_PORT: 993
+      ROUNDCUBEMAIL_SMTP_SERVER: tls://stalwart
+      ROUNDCUBEMAIL_SMTP_PORT: 465
+      ROUNDCUBEMAIL_OAUTH_PROVIDER: generic
+      ROUNDCUBEMAIL_OAUTH_CLIENT_ID: roundcube
+      ROUNDCUBEMAIL_OAUTH_CLIENT_SECRET: ${OIDC_CLIENT_SECRET_ROUNDCUBE:?}
+      ROUNDCUBEMAIL_OAUTH_AUTH_URI: https://auth.${SI_SOUVERAIN_DOMAIN:?}/realms/si-souverain/protocol/openid-connect/auth
+      ROUNDCUBEMAIL_OAUTH_TOKEN_URI: https://auth.${SI_SOUVERAIN_DOMAIN:?}/realms/si-souverain/protocol/openid-connect/token
+      ROUNDCUBEMAIL_OAUTH_IDENTITY_URI: https://auth.${SI_SOUVERAIN_DOMAIN:?}/realms/si-souverain/protocol/openid-connect/userinfo
+    volumes:
+      - roundcube_data:/var/www/html
+    networks:
+      - si-souverain-net
+
+  synapse:
+    image: matrixdotorg/synapse:v1.119.0
+    profiles: ["matrix"]
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - keycloak
+    environment:
+      SYNAPSE_SERVER_NAME: matrix.${SI_SOUVERAIN_DOMAIN:?}
+      SYNAPSE_REPORT_STATS: "no"
+      SYNAPSE_NO_TLS: "true"
+      SYNAPSE_REGISTRATION_SHARED_SECRET: ${SYNAPSE_REGISTRATION_SECRET:?}
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: si_souverain
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - synapse_data:/data
+    networks:
+      - si-souverain-net
+
+  element-web:
+    image: vectorim/element-web:v1.11.86
+    profiles: ["matrix"]
+    restart: unless-stopped
+    depends_on:
+      - synapse
+    environment:
+      ELEMENT_DEFAULT_HS_URL: https://matrix.${SI_SOUVERAIN_DOMAIN:?}
+      ELEMENT_OIDC_CLIENT_ID: element
+    networks:
+      - si-souverain-net
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pg_data:
+  lldap_data:
+  nextcloud_data:
+  stalwart_data:
+  roundcube_data:
+  synapse_data:
+
+networks:
+  si-souverain-net:
+    driver: bridge
+    internal: false

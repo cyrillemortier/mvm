@@ -1,0 +1,30 @@
+[package]
+name = "mesh-admin-gui"
+description = "Sidecar GUI d'administration multi-plateforme (Windows, Linux, macOS, Android WebView) pour piloter les machines et politiques du réseau MVM."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "mesh-admin-gui"
+path = "src/main.rs"
+
+[dependencies]
+mesh-core.workspace = true
+mesh-ipc.workspace = true
+anyhow.workspace = true
+clap = { workspace = true, features = ["env"] }
+getrandom.workspace = true
+hex.workspace = true
+ipnet.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "query"] }
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }

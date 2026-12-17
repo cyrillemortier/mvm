@@ -1,0 +1,18 @@
+# Keycloak de TEST pour l'authentification humaine à l'enrôlement (Contrats v4).
+# Local uniquement : 127.0.0.1, start-dev, identifiants d'admin de développement.
+# Ne PAS utiliser en production (voir README.md).
+name: rust-mesh-keycloak
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    container_name: rust-mesh-keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-dev-only
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./realm-rust-mesh.json:/opt/keycloak/data/import/realm-rust-mesh.json:ro,z
+    restart: "no"

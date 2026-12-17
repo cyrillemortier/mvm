@@ -1,0 +1,167 @@
+MVM (MORTIER VPN MESH) — SOURCE-AVAILABLE ENTERPRISE LICENSE
+SPDX-License-Identifier: LicenseRef-RustMesh-Proprietary
+Copyright (c) 2026 Cyrille Mortier — mortier.live
+Tous droits réservés / All rights reserved.
+
+================================================================================
+VERSION FRANÇAISE (FAISANT FOI)
+================================================================================
+
+1. PÉRIMÈTRE ET TRANSPARENCE DU CODE SOURCE
+La présente licence (« MVM Source-Available Enterprise License », identifiant
+SPDX « LicenseRef-RustMesh-Proprietary ») régit les modules Entreprise, de
+gouvernance, de plan de données et de tour de contrôle du dépôt MVM / Mortier
+VPN Mesh (« rust-mesh »), tels qu'énumérés dans le fichier LICENSE à la racine
+du dépôt (ci-après les « Modules Entreprise »).
+
+Les briques du socle cryptographique, du protocole d'échange IPC, des clients
+système et des connecteurs communautaires (« contrib/ ») sont quant à elles
+distribuées séparément sous licence open-source Apache License 2.0 (voir
+LICENSE-APACHE).
+
+L'intégralité du code source des Modules Entreprise est rendue publique afin de
+garantir une auditabilité cryptographique et opérationnelle à 100 % par les
+équipes sécurité (RSSI, auditeurs indépendants, autorités et utilisateurs).
+
+2. DROITS ACCORDÉS GRATUITEMENT
+Sous réserve du respect des articles 3 et 4, Cyrille Mortier (mortier.live)
+accorde gratuitement à toute personne physique ou morale une licence mondiale,
+non exclusive et non transférable autorisant :
+  (a) Lecture, inspection et audit : consulter, étudier, analyser et auditer la
+      sécurité du code source des Modules Entreprise, y compris dans un cadre
+      professionnel ou académique ;
+  (b) Compilation de test, d'audit ou de contribution : compiler le code source
+      à des fins de vérification de reproductibilité, de tests fonctionnels, de
+      recherche de vulnérabilités ou de développement de correctifs destinés à
+      être soumis par Pull Request au dépôt officiel ;
+  (c) Usage personnel non commercial (jusqu'à 10 appareils) : installer et
+      exécuter le logiciel à titre strictement personnel, familial ou de
+      laboratoire domestique non commercial, dans la limite de dix (10)
+      appareils actifs par réseau ;
+  (d) Évaluation professionnelle (14 jours) : déployer et tester le logiciel en
+      environnement professionnel pendant une période d'évaluation maximale de
+      quatorze (14) jours calendaires en vue d'une souscription commerciale.
+
+3. USAGES SOUMIS À LICENCE COMMERCIALE ACTIVE (LicenseCert Ed25519)
+Au-delà de la période d'évaluation de quatorze (14) jours prévue au 2(d), la
+détention d'un contrat commercial actif et d'un certificat réseau valide signé
+cryptographiquement par l'éditeur (« LicenseCert » / « LicenseLease » Ed25519)
+est obligatoire pour :
+  (a) toute mise en production ou exploitation interne au sein d'une entreprise,
+      d'une administration publique, d'une collectivité, d'une association
+      employeuse ou de toute entité exerçant une activité économique (quel que
+      soit le nombre de postes, y compris en deçà de 10 appareils) ;
+  (b) toute exploitation au-delà de dix (10) appareils actifs ou mobilisant les
+      modules professionnels soumis à souscription ;
+  (c) toute offre infogérée, d'opérateur de services managés (MSP), d'hébergement
+      mutualisé, de revente ou de fourniture du logiciel sous forme de service
+      (SaaS / VPN managé) au bénéfice de tiers, laquelle requiert en outre un
+      accord partenaire écrit préalable de l'éditeur.
+
+4. RESTRICTIONS STRICTES
+Sauf autorisation écrite préalable et expresse de l'éditeur, il est interdit de :
+  (a) redistribuer commercialement, vendre, louer ou sous-licencier les Modules
+      Entreprise, sous forme de code source ou de binaires compilés, originaux
+      ou modifiés ;
+  (b) supprimer, altérer, contourner ou neutraliser les vérifications de
+      signature Ed25519, les mécanismes de certificat « LicenseCert », les
+      quotas de postes ou les garde-fous de continuité du logiciel ;
+  (c) publier ou distribuer une version modifiée (« fork ») des Modules
+      Entreprise contournant l'obligation de licence commerciale ou prêtant à
+      confusion avec les livrables officiels signés MVM (voir TRADEMARK.md).
+
+5. CONTINUITÉ OPÉRATIONNELLE ET PROTECTION DES DONNÉES
+La vérification de licence repose exclusivement sur un comptage anonyme du
+nombre d'appareils actifs rattaché à un identifiant réseau aléatoire : aucun nom
+d'hôte, adresse IP interne ni identité utilisateur n'est collecté par l'éditeur.
+En cas d'expiration d'un certificat commercial, une période de grâce de sept (7)
+jours à plein débit s'applique, suivie d'un mode de maintien administratif
+(512 Kbit/s) permettant le renouvellement ou la réversibilité maîtrisée sans
+coupure brutale de production.
+
+6. ABSENCE DE GARANTIE ET LIMITATION DE RESPONSABILITÉ
+SAUF ENGAGEMENT CONTRACTUEL ÉCRIT CONTRAIRE DANS LE CADRE D'UNE SOUSCRIPTION
+ENTREPRISE ACTIVE, LE LOGICIEL EST FOURNI « EN L'ÉTAT » (« AS IS »), SANS
+GARANTIE D'AUCUNE SORTE, EXPRESSE OU IMPLICITE. EN AUCUN CAS L'ÉDITEUR NE POURRA
+ÊTRE TENU RESPONSABLE DES DOMMAGES INDIRECTS, PERTES DE DONNÉES OU PERTES
+D'EXPLOITATION RÉSULTANT DE L'UTILISATION OU DE L'IMPOSSIBILITÉ D'UTILISER LE
+LOGICIEL.
+
+================================================================================
+ENGLISH VERSION (FOR CONVENIENCE)
+================================================================================
+
+1. SCOPE AND 100% SOURCE-CODE AUDITABILITY
+This license ("MVM Source-Available Enterprise License", SPDX identifier
+"LicenseRef-RustMesh-Proprietary") governs the Enterprise, governance, data
+plane, and control-tower crates of the MVM / Mortier VPN Mesh ("rust-mesh")
+repository, as listed in the root LICENSE file (hereinafter the "Enterprise
+Modules").
+
+Core cryptographic primitives, the local IPC protocol, OS service wrappers, and
+community integrations ("contrib/") are licensed separately under the open-source
+Apache License, Version 2.0 (see LICENSE-APACHE).
+
+The complete source code of the Enterprise Modules is published publicly to
+ensure 100% cryptographic and operational auditability by CISOs, independent
+security auditors, public agencies, and end users.
+
+2. RIGHTS GRANTED FREE OF CHARGE
+Subject to Sections 3 and 4, Cyrille Mortier (mortier.live) grants any
+individual or legal entity a worldwide, royalty-free, non-exclusive,
+non-transferable license to:
+  (a) Read, inspect, and audit: read, study, review, and perform security audits
+      of the Enterprise Modules source code, including for professional or
+      academic security evaluations;
+  (b) Compile for testing, auditing, or contributing: compile the source code
+      from scratch for build-reproducibility verification, automated testing,
+      vulnerability research, or developing patches submitted via Pull Requests
+      to the official repository;
+  (c) Non-commercial personal use (up to 10 devices): install and run the
+      software for strictly personal, family, or non-commercial home-lab use on
+      up to ten (10) active devices per network;
+  (d) Professional evaluation (14 days): deploy and evaluate the software in a
+      business or organizational environment for a single evaluation period of
+      up to fourteen (14) calendar days prior to purchasing a commercial subscription.
+
+3. USES REQUIRING AN ACTIVE COMMERCIAL LICENSE (Ed25519 LicenseCert)
+Beyond the fourteen (14) day evaluation period in Section 2(d), an active
+commercial subscription and a valid Ed25519-signed network license certificate
+("LicenseCert" / "LicenseLease") issued by the licensor are mandatory for:
+  (a) any production deployment or internal operational use within a company,
+      corporation, government agency, employer non-profit, or any entity engaged
+      in economic activity (regardless of device count, including fewer than 10
+      devices);
+  (b) any deployment exceeding ten (10) active devices or enabling subscription
+      Enterprise modules;
+  (c) any managed service provider (MSP), hosted VPN, resale, or Software-as-a-
+      Service (SaaS) offering provided to third parties, which additionally
+      requires a prior written partner agreement with the licensor.
+
+4. STRICT PROHIBITIONS
+Without prior express written authorization from the licensor, you may NOT:
+  (a) commercially redistribute, sell, lease, or sublicense the Enterprise
+      Modules in source or compiled binary form, whether original or modified;
+  (b) remove, tamper with, bypass, or disable Ed25519 signature verification,
+      "LicenseCert" entitlement checks, endpoint quotas, or graceful-degradation
+      mechanisms;
+  (c) publish or distribute a modified fork of the Enterprise Modules that
+      bypasses commercial licensing mechanisms or creates confusion with
+      official MVM signed deliverables (see TRADEMARK.md).
+
+5. OPERATIONAL CONTINUITY AND PRIVACY
+License enforcement relies solely on an anonymous count of active devices bound
+to a random network identifier; no hostnames, internal IP addresses, or user
+identities are collected by the licensor. Upon commercial certificate
+expiration, a 7-day full-speed grace period applies, followed by a 512 Kbps
+administrative maintenance mode allowing seamless renewal or controlled
+decommissioning without abrupt tunnel disconnection.
+
+6. DISCLAIMER OF WARRANTY AND LIMITATION OF LIABILITY
+EXCEPT AS EXPRESSLY AGREED IN WRITING UNDER AN ACTIVE ENTERPRISE SUBSCRIPTION,
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
+SPECIAL, OR CONSEQUENTIAL DAMAGES, DATA LOSS, OR BUSINESS INTERRUPTION ARISING
+OUT OF THE USE OR INABILITY TO USE THE SOFTWARE.
+
+Contact : contact@mortier.live — https://vpn.mortier.live

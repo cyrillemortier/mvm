@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Bouclier MVM -->
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M32,4 L56,13 V31 C56,46 45.5,55.5 32,60 C18.5,55.5 8,46 8,31 V13 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#93C5FD"
+        android:strokeAlpha="0.55"
+        android:strokeWidth="1.6"
+        android:pathData="M32,7.2 L53,15.1 V31 C53,44.1 43.8,52.6 32,56.7 C20.2,52.6 11,44.1 11,31 V15.1 Z" />
+    <!-- Liens du réseau mesh -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E0F2FE"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M32,19 L20,39 M32,19 L44,39 M20,39 L44,39 M32,19 L32,32 M20,39 L32,32 M44,39 L32,32" />
+    <!-- Nœuds périphériques -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,14.8 A4.2,4.2 0 1,0 32,23.2 A4.2,4.2 0 1,0 32,14.8 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20,34.8 A4.2,4.2 0 1,0 20,43.2 A4.2,4.2 0 1,0 20,34.8 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,34.8 A4.2,4.2 0 1,0 44,43.2 A4.2,4.2 0 1,0 44,34.8 Z" />
+    <!-- Nœud central émeraude -->
+    <path
+        android:fillColor="#34D399"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:pathData="M32,27.5 A4.5,4.5 0 1,0 32,36.5 A4.5,4.5 0 1,0 32,27.5 Z" />
+</vector>

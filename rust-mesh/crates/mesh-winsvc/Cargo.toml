@@ -1,0 +1,20 @@
+[package]
+name = "mesh-winsvc"
+description = "Service Windows `RustMesh` (mesh-service.exe) hébergeant le démon mesh."
+version.workspace = true
+edition.workspace = true
+license = "Apache-2.0"
+
+[[bin]]
+name = "mesh-service"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.dependencies]
+mesh-daemon.workspace = true
+mesh-ipc.workspace = true
+mesh-platform.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+windows-service.workspace = true

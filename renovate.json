@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "packageRules": [
+    {
+      "description": "openraft 0.9.x : l'API storage v1 et AuthCmd sans Display sont figées sur la branche 0.9",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["openraft"],
+      "allowedVersions": "<0.10.0"
+    },
+    {
+      "description": "Aligné sur l'image de build Android CI (docker/android-build.Dockerfile : Gradle 8.10.2, compileSdk 35, JDK 17)",
+      "matchManagers": ["gradle"],
+      "matchPackageNames": [
+        "com.android.application",
+        "org.jetbrains.kotlin.android",
+        "androidx.core:core-ktx"
+      ],
+      "enabled": false
+    }
+  ]
+}

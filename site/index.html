@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MVM (Mortier VPN Mesh) — Réseau privé maillé, administration des postes et sécurité Zero-Trust</title>
+  <meta name="description" content="MVM (Mortier VPN Mesh) v0.16.7 : un seul agent léger en Rust (~8,2 Mio RAM) pour votre réseau privé maillé WireGuard post-quantique, le support des postes et la sécurité Zero-Trust. Gratuit en usage personnel, formules entreprise dès 29 € HT/mois." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://vpn.mortier.live/" />
+  <link rel="alternate" hreflang="fr" href="https://vpn.mortier.live/" />
+  <link rel="alternate" hreflang="en" href="https://vpn.mortier.live/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://vpn.mortier.live/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="MVM · Mortier VPN Mesh" />
+  <meta property="og:title" content="MVM — Réseau privé maillé, administration des postes et sécurité Zero-Trust" />
+  <meta property="og:description" content="Un seul agent léger (~8,2 Mio RAM) reliant vos postes, serveurs et mobiles sans port entrant. Trois formules lisibles (Core, Workplace, Zero-Trust) et options activables à chaud." />
+  <meta property="og:url" content="https://vpn.mortier.live/" />
+  <meta property="og:image" content="https://vpn.mortier.live/icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/theme.css?v=0.16.13" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "MVM (Mortier VPN Mesh)",
+        "url": "https://vpn.mortier.live/",
+        "logo": "https://vpn.mortier.live/icon.svg",
+        "email": "contact@mortier.live"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "MVM — Mortier VPN Mesh",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Linux, Windows 10, Windows 11, macOS, Android",
+        "softwareVersion": "0.16.7",
+        "url": "https://vpn.mortier.live/",
+        "description": "Agent unique léger en Rust pour réseau privé maillé chiffré de bout en bout, administration des postes et micro-segmentation Zero-Trust.",
+        "offers": [
+          { "@type": "Offer", "name": "MVM Personnel (jusqu'à 10 appareils personnels)", "price": "0", "priceCurrency": "EUR" },
+          { "@type": "Offer", "name": "MVM Core (3,50 € HT/poste/mois, min. 29 € HT)", "price": "29.00", "priceCurrency": "EUR" },
+          { "@type": "Offer", "name": "MVM Workplace (7,50 € HT/poste/mois, min. 59 € HT)", "price": "59.00", "priceCurrency": "EUR" },
+          { "@type": "Offer", "name": "MVM Zero-Trust (12,00 € HT/poste/mois, min. 140 € HT)", "price": "140.00", "priceCurrency": "EUR" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/icon.svg" alt="" width="24" height="24" />
+        <span class="brand-title">MVM</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="/" class="active">Offres &amp; Tarifs</a>
+        <a href="#telecharger">Télécharger</a>
+        <a href="/doc">Documentation</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm nav-dl-cta" href="#telecharger" data-dl="nav-cta">Télécharger</a>
+        <div class="lang-switch" aria-label="Langue">
+          <a href="/" class="active">FR</a>
+          <a href="/en/">EN</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section A — Principe général -->
+    <section class="hero-section page-section">
+      <div class="container">
+        <span class="eyebrow">Mortier VPN Mesh · v0.16.7 · Open Core &amp; Code 100 % Auditable</span>
+        <h1 class="hero-title">Un seul agent léger pour votre réseau privé maillé, l'administration des postes et la sécurité Zero-Trust.</h1>
+        <p class="hero-lead">
+          MVM relie directement vos postes, serveurs et mobiles en réseau chiffré de bout en bout (WireGuard + post-quantique), sans ouvrir de port entrant. Démarrez avec le VPN seul et activez à chaud uniquement les modules dont votre organisation a besoin.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" data-hero-dl data-dl="hero-linux-x86_64-tar" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-x86_64.tar.gz">
+            <span data-hero-dl-label>Télécharger pour Linux x86_64 (.tar.gz)</span>
+            <span class="dl-size-pill" data-hero-dl-size>(9,4 Mo)</span>
+          </a>
+          <a class="btn btn-outline" href="#telecharger">Autres systèmes &amp; paquets</a>
+          <a class="btn btn-outline" href="#calculateur">Simuler mon tarif</a>
+        </div>
+        <p class="hero-dl-meta">
+          <span data-detected-system>Système détecté : Linux x86_64</span> ·
+          Disponible pour <a class="link-accent" href="#telecharger" data-pick-dl-tab="windows">Windows (.exe)</a>,
+          <a class="link-accent" href="#telecharger" data-pick-dl-tab="macos">macOS (.dmg)</a>,
+          <a class="link-accent" href="#telecharger" data-pick-dl-tab="linux-x86_64">Linux (.deb / .rpm / .tar.gz)</a>
+          et <a class="link-accent" href="#telecharger" data-pick-dl-tab="android">Android (.apk)</a>.
+        </p>
+
+        <div class="markers-grid" aria-label="Repères techniques">
+          <div class="marker-item">
+            <div class="marker-title">Maillage direct P2P</div>
+            <p class="marker-desc">Connexion directe LAN/4G/IPv6 avec relais chiffré automatique sous CGNAT.</p>
+          </div>
+          <div class="marker-item">
+            <div class="marker-title">Noyau Rust ~8,2 Mio</div>
+            <p class="marker-desc">Un binaire unique sans dépendance lourde, multi-OS (Linux, Windows, macOS, Android).</p>
+          </div>
+          <div class="marker-item">
+            <div class="marker-title">Modularité à chaud</div>
+            <p class="marker-desc">Activation ou retrait d'options en moins de 2 secondes, sans redémarrer l'agent.</p>
+          </div>
+          <div class="marker-item">
+            <div class="marker-title">Open Core souverain</div>
+            <p class="marker-desc">Code 100 % public et auditable (socle Apache-2.0), hébergé en France ou sur site.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section Téléchargement Intelligent — Auto-détection OS & Architecture CPU -->
+    <section class="page-section dl-section-compact" id="telecharger">
+      <div class="container">
+        <div class="section-header">
+          <h2>Télécharger MVM</h2>
+          <p class="section-subtitle">Agent unifié multi-plateforme — détection automatique de votre système et de votre architecture processeur. Gratuit jusqu'à 10 appareils personnels.</p>
+        </div>
+
+        <div class="dl-card" data-mvm-downloader>
+          <div class="dl-card-head">
+            <div class="dl-detected-wrap">
+              <span class="badge badge-accent" data-detected-system>Système détecté : Linux x86_64</span>
+            </div>
+            <div class="dl-tabs" role="tablist" aria-label="Choisir le système d'exploitation">
+              <button class="dl-tab" type="button" role="tab" data-dl-tab="windows" aria-selected="false">Windows</button>
+              <button class="dl-tab" type="button" role="tab" data-dl-tab="macos" aria-selected="false">macOS</button>
+              <button class="dl-tab active" type="button" role="tab" data-dl-tab="linux-x86_64" aria-selected="true">Linux x86_64</button>
+              <button class="dl-tab" type="button" role="tab" data-dl-tab="linux-arm64" aria-selected="false">Linux ARM64</button>
+              <button class="dl-tab" type="button" role="tab" data-dl-tab="android" aria-selected="false">Android</button>
+            </div>
+          </div>
+
+          <div class="dl-card-body">
+            <!-- Windows -->
+            <div class="dl-panel" data-dl-panel="windows" hidden>
+              <div class="dl-primary-row">
+                <a class="btn btn-primary" data-asset="windows-setup" data-dl="windows-exe" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-windows-x86_64-setup.exe">
+                  <span>Télécharger pour Windows 10/11 64-bit (.exe)</span>
+                  <span class="dl-size-pill" data-size="windows-setup" data-size-parens>(10,7 Mo)</span>
+                </a>
+                <button class="btn btn-outline" type="button" data-sha="windows-setup">Copier SHA-256</button>
+              </div>
+              <div class="dl-meta-row">
+                <span class="dl-file-code" data-filename="windows-setup">rust-mesh-v0.16.0-windows-x86_64-setup.exe</span>
+                <span><a class="link-accent" data-asset="windows-zip" data-dl="windows-zip" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-windows-x86_64.zip">Archive portable (.zip, avec wintun.dll)</a> <span class="dl-file-code" data-size="windows-zip" data-size-parens>(17,4 Mo)</span></span>
+              </div>
+              <p class="dl-note">Déploiement silencieux Intune / GPO : <code>setup.exe /S</code></p>
+            </div>
+
+            <!-- macOS -->
+            <div class="dl-panel" data-dl-panel="macos" hidden>
+              <div class="dl-primary-row">
+                <a class="btn btn-primary" data-asset="macos-dmg" data-dl="macos-dmg" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-macos-universal.dmg">
+                  <span>Télécharger pour macOS Apple Silicon &amp; Intel (.dmg)</span>
+                  <span class="dl-size-pill" data-size="macos-dmg" data-size-parens>(30,5 Mo)</span>
+                </a>
+                <button class="btn btn-outline" type="button" data-sha="macos-dmg">Copier SHA-256</button>
+              </div>
+              <div class="dl-meta-row">
+                <span class="dl-file-code" data-filename="macos-dmg">rust-mesh-v0.16.0-macos-universal.dmg</span>
+              </div>
+              <p class="dl-note">macOS 12+ · Binaire universel x86_64 + arm64 + service launchd</p>
+            </div>
+
+            <!-- Linux x86_64 -->
+            <div class="dl-panel" data-dl-panel="linux-x86_64">
+              <div class="dl-primary-row">
+                <a class="btn btn-primary" data-linux-primary="linux-x86_64" data-dl="linux-x86_64-tar" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-x86_64.tar.gz">
+                  <span data-linux-primary-label>Télécharger pour Linux x86_64 (.tar.gz)</span>
+                  <span class="dl-size-pill" data-linux-primary-size>(9,4 Mo)</span>
+                </a>
+                <button class="btn btn-outline" type="button" data-linux-sha="linux-x86_64">Copier SHA-256</button>
+              </div>
+              <div class="dl-pkg-row">
+                <a class="btn btn-outline btn-sm" data-distro-pkg="deb" data-asset="linux-amd64-deb" data-dl="linux-amd64-deb" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-amd64.deb">.deb (Debian / Ubuntu) <span class="dl-size-pill" data-size="linux-amd64-deb" data-size-parens>(8,3 Mo)</span></a>
+                <a class="btn btn-outline btn-sm" data-distro-pkg="rpm" data-asset="linux-amd64-rpm" data-dl="linux-amd64-rpm" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-amd64.rpm">.rpm (Fedora / RHEL) <span class="dl-size-pill" data-size="linux-amd64-rpm" data-size-parens>(8,5 Mo)</span></a>
+                <a class="btn btn-outline btn-sm" data-distro-pkg="arch" data-asset="linux-amd64-arch" data-dl="linux-amd64-arch" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-amd64.pkg.tar.zst">.pkg.tar.zst (Arch Linux) <span class="dl-size-pill" data-size="linux-amd64-arch" data-size-parens>(7,8 Mo)</span></a>
+                <a class="btn btn-outline btn-sm" data-distro-pkg="tar" data-asset="linux-x86_64-tar" data-dl="linux-x86_64-tar" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-x86_64.tar.gz">.tar.gz (Archive statique) <span class="dl-size-pill" data-size="linux-x86_64-tar" data-size-parens>(9,4 Mo)</span></a>
+                <a class="btn btn-outline btn-sm" data-dl="sha256sums" href="https://vpn.mortier.live/downloads/SHA256SUMS">SHA256SUMS</a>
+              </div>
+              <div class="cmd-bar" style="margin-top:12px">
+                <code id="cmd-dl-home-x64">curl -fsSL https://vpn.mortier.live/install.sh | sudo sh</code>
+                <button class="btn btn-outline btn-sm" type="button" data-copy="cmd-dl-home-x64" data-dl="linux-install-sh">Copier</button>
+              </div>
+            </div>
+
+            <!-- Linux ARM64 -->
+            <div class="dl-panel" data-dl-panel="linux-arm64" hidden>
+              <div class="dl-primary-row">
+                <a class="btn btn-primary" data-linux-primary="linux-arm64" data-dl="linux-arm64-tar" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-arm64.tar.gz">
+                  <span data-linux-primary-label>Télécharger pour Linux ARM64 (.tar.gz)</span>
+                  <span class="dl-size-pill" data-linux-primary-size>(7,4 Mo)</span>
+                </a>
+                <button class="btn btn-outline" type="button" data-linux-sha="linux-arm64">Copier SHA-256</button>
+              </div>
+              <div class="dl-pkg-row">
+                <a class="btn btn-outline btn-sm" data-distro-pkg="deb" data-asset="linux-arm64-deb" data-dl="linux-arm64-deb" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-arm64.deb">.deb (Debian / Ubuntu) <span class="dl-size-pill" data-size="linux-arm64-deb" data-size-parens>(7,8 Mo)</span></a>
+                <a class="btn btn-outline btn-sm" data-distro-pkg="rpm" data-asset="linux-arm64-rpm" data-dl="linux-arm64-rpm" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-arm64.rpm">.rpm (Fedora / RHEL) <span class="dl-size-pill" data-size="linux-arm64-rpm" data-size-parens>(7,9 Mo)</span></a>
+                <a class="btn btn-outline btn-sm" data-distro-pkg="arch" data-asset="linux-arm64-arch" data-dl="linux-arm64-arch" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-arm64.pkg.tar.zst">.pkg.tar.zst (Arch Linux) <span class="dl-size-pill" data-size="linux-arm64-arch" data-size-parens>(7,3 Mo)</span></a>
+                <a class="btn btn-outline btn-sm" data-distro-pkg="tar" data-asset="linux-arm64-tar" data-dl="linux-arm64-tar" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-linux-arm64.tar.gz">.tar.gz (Archive statique) <span class="dl-size-pill" data-size="linux-arm64-tar" data-size-parens>(7,4 Mo)</span></a>
+                <a class="btn btn-outline btn-sm" data-dl="sha256sums" href="https://vpn.mortier.live/downloads/SHA256SUMS">SHA256SUMS</a>
+              </div>
+              <div class="cmd-bar" style="margin-top:12px">
+                <code id="cmd-dl-home-arm64">curl -fsSL https://vpn.mortier.live/install.sh | sudo sh</code>
+                <button class="btn btn-outline btn-sm" type="button" data-copy="cmd-dl-home-arm64" data-dl="linux-install-sh">Copier</button>
+              </div>
+            </div>
+
+            <!-- Android -->
+            <div class="dl-panel" data-dl-panel="android" hidden>
+              <div class="dl-primary-row">
+                <a class="btn btn-primary" data-asset="android-apk" data-dl="android-apk" href="https://vpn.mortier.live/downloads/rust-mesh-v0.16.0-android.apk">
+                  <span>Télécharger pour Android 8+ (.apk)</span>
+                  <span class="dl-size-pill" data-size="android-apk" data-size-parens>(24,3 Mo)</span>
+                </a>
+                <button class="btn btn-outline" type="button" data-sha="android-apk">Copier SHA-256</button>
+              </div>
+              <div class="dl-meta-row">
+                <span class="dl-file-code" data-filename="android-apk">rust-mesh-v0.16.0-android.apk</span>
+              </div>
+              <p class="dl-note">Service VPN natif JNI Rust (ARM64) · Zéro télémétrie</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="table-foot-note">
+          <a class="link-accent" href="/doc#installation">Toutes les plateformes, sommes SHA-256, SBOM CycloneDX 1.5 et commandes CLI &rarr;</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Section B — Les Formules en Tableau par Colonnes -->
+    <section class="page-section" id="formules">
+      <div class="container">
+        <div class="section-header">
+          <h2>Formules et couverture fonctionnelle</h2>
+          <p class="section-subtitle">Trois formules professionnelles lisibles, complétées par des options activables à la carte.</p>
+        </div>
+
+        <div class="personal-strip">
+          <span><strong>Usage Personnel : Gratuit (0 €)</strong> jusqu'à 10 appareils personnels (hors usage commercial).</span>
+          <a class="link-accent" href="#telecharger">Télécharger l'agent &rarr;</a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="plans-table">
+            <thead>
+              <tr>
+                <th>Fonctionnalité</th>
+                <th>
+                  <div class="plan-col-head">
+                    <div class="plan-col-top">
+                      <span class="plan-name">MVM Core</span>
+                      <span class="badge">Socle</span>
+                    </div>
+                    <div class="plan-price">3,50 € HT <span>/ poste / mois</span></div>
+                    <div class="plan-min">min. 29 € HT / mois</div>
+                    <div class="plan-tagline">VPN maillé souverain</div>
+                    <a class="btn btn-outline btn-sm" href="#calculateur" data-select-plan="core">Choisir Core</a>
+                  </div>
+                </th>
+                <th class="col-featured">
+                  <div class="plan-col-head">
+                    <div class="plan-col-top">
+                      <span class="plan-name">MVM Workplace</span>
+                      <span class="badge badge-accent">Pack Admin</span>
+                    </div>
+                    <div class="plan-price">7,50 € HT <span>/ poste / mois</span></div>
+                    <div class="plan-min">min. 59 € HT / mois</div>
+                    <div class="plan-tagline">Core + Support &amp; Parc</div>
+                    <a class="btn btn-primary btn-sm" href="#calculateur" data-select-plan="workplace">Choisir Workplace</a>
+                  </div>
+                </th>
+                <th>
+                  <div class="plan-col-head">
+                    <div class="plan-col-top">
+                      <span class="plan-name">MVM Zero-Trust</span>
+                      <span class="badge">Sécurité</span>
+                    </div>
+                    <div class="plan-price">12,00 € HT <span>/ poste / mois</span></div>
+                    <div class="plan-min">min. 140 € HT / mois</div>
+                    <div class="plan-tagline">Workplace + Micro-segmentation &amp; Egress</div>
+                    <a class="btn btn-outline btn-sm" href="#calculateur" data-select-plan="zerotrust">Choisir Zero-Trust</a>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Groupe 1 -->
+              <tr class="group-row"><td colspan="4">Réseau Mesh &amp; Accès</td></tr>
+              <tr>
+                <td>Maillage WireGuard P2P &amp; traversée NAT/4G</td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+                <td class="col-featured"><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+              </tr>
+              <tr>
+                <td>Chiffrement hybride post-quantique (<code>ML-KEM-768</code>)</td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+                <td class="col-featured"><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+              </tr>
+              <tr>
+                <td>Split-DNS privé, Exit Node &amp; SSH maîtrisé</td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+                <td class="col-featured"><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+              </tr>
+              <tr>
+                <td>Relais WSS chiffré de secours</td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+                <td class="col-featured"><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+              </tr>
+
+              <!-- Groupe 2 -->
+              <tr class="group-row"><td colspan="4">Support &amp; Gestion des Postes</td></tr>
+              <tr>
+                <td>Bureau à distance avec consentement signé</td>
+                <td><span class="cell-opt">Option (+2,50 €)</span></td>
+                <td class="col-featured"><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+              </tr>
+              <tr>
+                <td>Console d'administration graphique</td>
+                <td><span class="cell-opt">Option (avec Support)</span></td>
+                <td class="col-featured"><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+              </tr>
+              <tr>
+                <td>SSO OIDC (Keycloak, Entra ID) &amp; verrouillage MDM</td>
+                <td><span class="cell-opt">Option (+2,50 €)</span></td>
+                <td class="col-featured"><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+              </tr>
+              <tr>
+                <td>Déploiement applicatif signé &amp; inventaire parc</td>
+                <td><span class="cell-opt">Option (avec Identité/Parc)</span></td>
+                <td class="col-featured"><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+              </tr>
+
+              <!-- Groupe 3 -->
+              <tr class="group-row"><td colspan="4">Sécurité Avancée &amp; Gouvernance</td></tr>
+              <tr>
+                <td>Micro-segmentation L4 &amp; profils métier</td>
+                <td><span class="cell-opt">Option (+3,00 €)</span></td>
+                <td class="col-featured"><span class="cell-opt">Option (+3,00 €)</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+              </tr>
+              <tr>
+                <td>Quarantaine réseau &lt; 1 s &amp; canal forensic</td>
+                <td><span class="cell-opt">Option (avec Bouclier)</span></td>
+                <td class="col-featured"><span class="cell-opt">Option (avec Bouclier)</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+              </tr>
+              <tr>
+                <td>Export SIEM signé (Syslog RFC 5424 / CEF)</td>
+                <td><span class="cell-opt">Option (avec Bouclier)</span></td>
+                <td class="col-featured"><span class="cell-opt">Option (avec Bouclier)</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+              </tr>
+              <tr>
+                <td>Fédération multi-sites &amp; quorum Raft / FROST</td>
+                <td><span class="cell-dash">&mdash;</span></td>
+                <td class="col-featured"><span class="cell-dash">&mdash;</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>Inclus</span></td>
+              </tr>
+              <tr>
+                <td>Passerelle Egress DNSSEC &amp; filtrage SNI</td>
+                <td><span class="cell-opt">Option (+25 €/pass.)</span></td>
+                <td class="col-featured"><span class="cell-opt">Option (+25 €/pass.)</span></td>
+                <td><span class="cell-inc"><svg class="check-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5"/></svg>1 passerelle incluse</span></td>
+              </tr>
+
+              <!-- Groupe 4 -->
+              <tr class="group-row"><td colspan="4">Extensions complémentaires</td></tr>
+              <tr>
+                <td>Messagerie &amp; Visio P2P sur l'overlay</td>
+                <td><span class="cell-opt">Option (+2,00 €/util.)</span></td>
+                <td class="col-featured"><span class="cell-opt">Option (+2,00 €/util.)</span></td>
+                <td><span class="cell-opt">Option (+2,00 €/util.)</span></td>
+              </tr>
+              <tr>
+                <td>Déploiement <strong>SI Souverain</strong> sur site</td>
+                <td><span class="cell-opt">Sur devis</span></td>
+                <td class="col-featured"><span class="cell-opt">Sur devis</span></td>
+                <td><span class="cell-opt">Sur devis</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="table-foot-note">
+          <a class="link-accent" href="/doc#modules">Consulter le détail technique de chaque module dans la documentation &rarr;</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Section C — Calculateur Tarifaire Interactif à Options Activables -->
+    <section class="page-section" id="calculateur">
+      <div class="container" id="tarifs" data-mvm-calculator>
+        <div class="section-header">
+          <h2>Calculateur tarifaire</h2>
+          <p class="section-subtitle">Choisissez une formule de départ, ajustez le nombre de postes et activez uniquement les options nécessaires.</p>
+        </div>
+
+        <div class="calc-grid">
+          <!-- Contrôles (~60%) -->
+          <div class="calc-controls">
+            <div>
+              <span class="calc-block-label">1. Formule de départ</span>
+              <div class="seg-group" role="group" aria-label="Formule de départ">
+                <button class="seg-btn" type="button" data-calc-plan="perso" aria-pressed="false">Personnel (0 €)</button>
+                <button class="seg-btn" type="button" data-calc-plan="core" aria-pressed="false">MVM Core (3,50 €)</button>
+                <button class="seg-btn active" type="button" data-calc-plan="workplace" aria-pressed="true">MVM Workplace (7,50 €)</button>
+                <button class="seg-btn" type="button" data-calc-plan="zerotrust" aria-pressed="false">MVM Zero-Trust (12,00 €)</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="calc-vol-row">
+                <span class="calc-block-label" style="margin-bottom:0">2. Périodicité &amp; nombre de postes</span>
+                <div class="seg-group-2" role="group" aria-label="Périodicité de facturation">
+                  <button class="seg-btn active" type="button" data-calc-billing="monthly" aria-pressed="true">Facturation mensuelle</button>
+                  <button class="seg-btn" type="button" data-calc-billing="yearly" aria-pressed="false">Facturation annuelle (-15 %)</button>
+                </div>
+              </div>
+              <div class="slider-row">
+                <input class="range-input" id="calc-nodes-range" type="range" min="1" max="500" value="25" aria-label="Nombre de postes (curseur)" />
+                <input class="num-input" id="calc-nodes-input" type="number" min="1" max="500" value="25" aria-label="Nombre exact de postes" />
+                <span class="mono" style="font-size:0.82rem;color:var(--text-tertiary)">postes</span>
+              </div>
+            </div>
+
+            <div>
+              <span class="calc-block-label">3. Options activables</span>
+              <div class="opt-list">
+                <!-- 1. ext-support -->
+                <div class="opt-row" data-opt-row="ext-support">
+                  <label class="opt-left" for="sw-support">
+                    <span class="switch-wrap">
+                      <input class="switch-input" id="sw-support" type="checkbox" role="switch" data-opt="ext-support" checked disabled aria-checked="true" />
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </span>
+                    <span class="opt-text">
+                      <span class="opt-title">Support Distant &amp; Console GUI</span>
+                      <span class="opt-sub">Bureau distant à consentement signé et console multi-OS</span>
+                    </span>
+                  </label>
+                  <div class="opt-right">
+                    <span class="calc-opt-price" data-opt-price="ext-support"><span class="badge badge-accent">Inclus</span></span>
+                  </div>
+                </div>
+
+                <!-- 2. ext-identity-fleet -->
+                <div class="opt-row" data-opt-row="ext-identity-fleet">
+                  <label class="opt-left" for="sw-identity">
+                    <span class="switch-wrap">
+                      <input class="switch-input" id="sw-identity" type="checkbox" role="switch" data-opt="ext-identity-fleet" checked disabled aria-checked="true" />
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </span>
+                    <span class="opt-text">
+                      <span class="opt-title">Identité SSO, MDM &amp; Gestion de Parc</span>
+                      <span class="opt-sub">Keycloak / Entra ID, verrouillage MDM et déploiement signé</span>
+                    </span>
+                  </label>
+                  <div class="opt-right">
+                    <span class="calc-opt-price" data-opt-price="ext-identity-fleet"><span class="badge badge-accent">Inclus</span></span>
+                  </div>
+                </div>
+
+                <!-- 3. ext-shield-siem -->
+                <div class="opt-row" data-opt-row="ext-shield-siem">
+                  <label class="opt-left" for="sw-shield">
+                    <span class="switch-wrap">
+                      <input class="switch-input" id="sw-shield" type="checkbox" role="switch" data-opt="ext-shield-siem" aria-checked="false" />
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </span>
+                    <span class="opt-text">
+                      <span class="opt-title">Bouclier Zero-Trust, Quarantaine &amp; SIEM</span>
+                      <span class="opt-sub">Pare-feu L4 stateful, isolation &lt; 1 s et Syslog/CEF</span>
+                    </span>
+                  </label>
+                  <div class="opt-right">
+                    <span class="calc-opt-price" data-opt-price="ext-shield-siem">+3,00 € HT / poste</span>
+                  </div>
+                </div>
+
+                <!-- 4. ext-collab -->
+                <div class="opt-row" data-opt-row="ext-collab">
+                  <label class="opt-left" for="sw-collab">
+                    <span class="switch-wrap">
+                      <input class="switch-input" id="sw-collab" type="checkbox" role="switch" data-opt="ext-collab" aria-checked="false" />
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </span>
+                    <span class="opt-text">
+                      <span class="opt-title">Messagerie &amp; Visio P2P</span>
+                      <span class="opt-sub">Échanges signés et appels WebRTC confinés à l'overlay</span>
+                    </span>
+                  </label>
+                  <div class="opt-right">
+                    <span class="opt-inline-qty" id="calc-collab-wrap" hidden>
+                      <label for="calc-collab-users">Utilisateurs :</label>
+                      <input class="num-input num-input-sm" id="calc-collab-users" type="number" min="1" max="500" value="25" />
+                    </span>
+                    <span class="calc-opt-price" data-opt-price="ext-collab">+2,00 € HT / utilisateur</span>
+                  </div>
+                </div>
+
+                <!-- 5. infra-egress -->
+                <div class="opt-row" data-opt-row="infra-egress">
+                  <label class="opt-left" for="sw-egress">
+                    <span class="switch-wrap">
+                      <input class="switch-input" id="sw-egress" type="checkbox" role="switch" data-opt="infra-egress" aria-checked="false" />
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </span>
+                    <span class="opt-text">
+                      <span class="opt-title">Passerelle Egress DNSSEC &amp; Filtrage SNI</span>
+                      <span class="opt-sub">Validation DNSSEC, listes RPZ et inspection SNI sans MITM</span>
+                    </span>
+                  </label>
+                  <div class="opt-right">
+                    <span class="opt-inline-qty" id="calc-egress-wrap" hidden>
+                      <label id="calc-egress-qty-lbl" for="calc-egress-count">Passerelles :</label>
+                      <input class="num-input num-input-sm" id="calc-egress-count" type="number" min="1" max="20" value="1" />
+                    </span>
+                    <span class="calc-opt-price" data-opt-price="infra-egress">+25 € HT / passerelle</span>
+                  </div>
+                </div>
+
+                <!-- 6. infra-si-souverain -->
+                <div class="opt-row" data-opt-row="infra-si-souverain">
+                  <label class="opt-left" for="sw-si">
+                    <span class="switch-wrap">
+                      <input class="switch-input" id="sw-si" type="checkbox" role="switch" data-opt="infra-si-souverain" aria-checked="false" />
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </span>
+                    <span class="opt-text">
+                      <span class="opt-title">Option SI Souverain sur site</span>
+                      <span class="opt-sub">Suite collaborative auto-hébergée liée exclusivement au mesh</span>
+                    </span>
+                  </label>
+                  <div class="opt-right">
+                    <span class="calc-opt-price" data-opt-price="infra-si-souverain">Sur devis</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optimisation automatique bienveillante -->
+            <div class="calc-opt-alert" id="calc-opt-alert" role="status" hidden>
+              <span id="calc-opt-alert-text">Le pack MVM Workplace revient moins cher pour cette sélection.</span>
+              <button class="btn btn-outline btn-sm" id="calc-opt-apply" type="button">Appliquer ce pack</button>
+            </div>
+          </div>
+
+          <!-- Carte Récapitulative (~40% sticky) -->
+          <aside class="calc-summary" aria-live="polite">
+            <div class="calc-sum-head">
+              <span class="calc-sum-plan" id="calc-sum-plan">MVM Workplace</span>
+              <span class="calc-sum-nodes" id="calc-sum-nodes">25 postes</span>
+            </div>
+
+            <div class="calc-lines" id="calc-lines">
+              <div class="calc-line">
+                <span>MVM Workplace (25 x 7,50 €)</span>
+                <span class="calc-line-val">187,50 €</span>
+              </div>
+            </div>
+
+            <div class="calc-total-box">
+              <div class="calc-total-lbl">Estimation mensuelle</div>
+              <div class="calc-total-val" id="calc-total-val">187,50 € <span>HT / mois</span></div>
+              <div class="calc-sub-val" id="calc-sub-val">7,50 € HT / poste / mois · ou 1912,50 € HT/an (-15 %)</div>
+            </div>
+
+            <div class="calc-ram-note" id="calc-ram-val">Empreinte RAM estimée par poste : ~29,2 Mio</div>
+
+            <a class="btn btn-primary btn-block" id="calc-cta" href="/contact?plan=workplace&amp;billing=monthly&amp;nodes=25&amp;opts=ext-support,ext-identity-fleet">Demander un essai 14 jours / Devis</a>
+
+            <div class="calc-sec-link">
+              <a class="link-accent" href="#telecharger">Télécharger l'agent v0.16.7</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 MVM (Mortier VPN Mesh) · v0.16.7 · Édité en France</span>
+      <div class="footer-links">
+        <a href="https://github.com/cyrillemortier/mvm" rel="noopener">Code source (GitHub)</a>
+        <a href="/doc">Documentation</a>
+        <a href="/licence">Conditions de licence</a>
+        <a href="/changelog">Changelog</a>
+        <a href="/mentions-legales">Mentions légales</a>
+        <a href="/.well-known/security.txt">security.txt</a>
+        <a href="/contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/theme.js?v=0.16.13"></script>
+</body>
+</html>

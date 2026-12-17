@@ -1,0 +1,33 @@
+[package]
+name = "mesh-daemon"
+description = "Démon rust-mesh : cycle de vie du moteur, IPC, invitations, configuration par environnement."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mesh-core.workspace = true
+mesh-audit.workspace = true
+mesh-egress.workspace = true
+mesh-modules.workspace = true
+mesh-proto.workspace = true
+mesh-node.workspace = true
+mesh-dataplane.workspace = true
+mesh-platform.workspace = true
+mesh-ipc.workspace = true
+mesh-web.workspace = true
+mesh-crypto.workspace = true
+anyhow.workspace = true
+hex.workspace = true
+ipnet.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+ureq = { version = "3.5", default-features = false, features = ["rustls"] }
+
+# Raft ne sert qu'à l'autorité répliquée (pods k3s, Linux) : absent sur macOS, où openraft -> chrono -> iana-time-zone
+# exige le framework CoreFoundation, introuvable en compilation croisée (cargo-zigbuild).
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+mesh-raft.workspace = true

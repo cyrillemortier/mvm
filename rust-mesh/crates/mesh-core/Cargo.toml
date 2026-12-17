@@ -1,0 +1,19 @@
+[package]
+name = "mesh-core"
+description = "Types partagés : identifiants, paramètres du mesh, certificats de membre, tokens."
+version.workspace = true
+edition.workspace = true
+license = "Apache-2.0"
+
+[dependencies]
+serde.workspace = true
+ciborium.workspace = true
+base64.workspace = true
+hex.workspace = true
+getrandom.workspace = true
+ipnet.workspace = true
+thiserror.workspace = true
+sha2 = "0.11"
+
+[dev-dependencies]
+serde_json.workspace = true

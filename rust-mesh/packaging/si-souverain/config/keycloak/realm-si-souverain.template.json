@@ -1,0 +1,94 @@
+{
+  "realm": "si-souverain",
+  "enabled": true,
+  "displayName": "SI Souverain (__SI_SOUVERAIN_DOMAIN__)",
+  "sslRequired": "all",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 28800,
+  "userFederationProviders": [],
+  "components": {
+    "org.keycloak.storage.UserStorageProvider": [
+      {
+        "name": "lldap",
+        "providerId": "ldap",
+        "config": {
+          "vendor": ["other"],
+          "connectionUrl": ["ldap://lldap:3890"],
+          "bindDn": ["uid=admin,ou=people,dc=si-souverain,dc=local"],
+          "bindCredential": ["__LLDAP_LDAP_USER_PASS__"],
+          "usersDn": ["ou=people,dc=si-souverain,dc=local"],
+          "usernameLDAPAttribute": ["uid"],
+          "rdnLDAPAttribute": ["uid"],
+          "uuidLDAPAttribute": ["uid"],
+          "userObjectClasses": ["person"],
+          "editMode": ["READ_ONLY"],
+          "syncRegistrations": ["false"]
+        }
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "nextcloud",
+      "name": "Nextcloud Hub & Talk",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "__OIDC_CLIENT_SECRET_NEXTCLOUD__",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["https://cloud.__SI_SOUVERAIN_DOMAIN__/apps/user_oidc/code"],
+      "webOrigins": ["https://cloud.__SI_SOUVERAIN_DOMAIN__"]
+    },
+    {
+      "clientId": "stalwart",
+      "name": "Stalwart Mail OAUTHBEARER",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "__OIDC_CLIENT_SECRET_STALWART__",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["https://mail.__SI_SOUVERAIN_DOMAIN__/*"]
+    },
+    {
+      "clientId": "roundcube",
+      "name": "Roundcube Webmail OAUTHBEARER",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "__OIDC_CLIENT_SECRET_ROUNDCUBE__",
+      "standardFlowEnabled": true,
+      "redirectUris": ["https://webmail.__SI_SOUVERAIN_DOMAIN__/index.php/login/oauth"],
+      "webOrigins": ["https://webmail.__SI_SOUVERAIN_DOMAIN__"]
+    },
+    {
+      "clientId": "element",
+      "name": "Element / Matrix Synapse",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "__OIDC_CLIENT_SECRET_ELEMENT__",
+      "standardFlowEnabled": true,
+      "redirectUris": [
+        "https://chat.__SI_SOUVERAIN_DOMAIN__/*",
+        "https://matrix.__SI_SOUVERAIN_DOMAIN__/_synapse/client/oidc/callback"
+      ],
+      "webOrigins": ["https://chat.__SI_SOUVERAIN_DOMAIN__"]
+    },
+    {
+      "clientId": "rust-mesh",
+      "name": "rust-mesh P2P Chat & Enrollment",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "__OIDC_CLIENT_SECRET_RUSTMESH__",
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://127.0.0.1:*/oidc/callback", "rustmesh://oidc/callback"]
+    }
+  ]
+}

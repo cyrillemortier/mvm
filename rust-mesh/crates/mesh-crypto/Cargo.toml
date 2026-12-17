@@ -1,0 +1,19 @@
+[package]
+name = "mesh-crypto"
+description = "Identité device Ed25519, clés WireGuard X25519, signature/vérification des certificats et demandes."
+version.workspace = true
+edition.workspace = true
+license = "Apache-2.0"
+
+[dependencies]
+chacha20poly1305 = "0.11"
+mesh-core.workspace = true
+ed25519-dalek.workspace = true
+boringtun.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+hex.workspace = true
+zeroize.workspace = true
+fips203.workspace = true
+sha2.workspace = true
+frost-ed25519 = "3"

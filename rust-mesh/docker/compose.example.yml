@@ -1,0 +1,29 @@
+# Exemple : un nœud rust-mesh dans un container.
+# MESH_INVITE vient de l'environnement / d'un .env / d'un secret GitOps.
+services:
+  rust-mesh:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: rust-mesh:latest
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - "51820:51820/udp"
+    volumes:
+      - rust-mesh-state:/var/lib/rust-mesh
+    environment:
+      MESH_INVITE: ${MESH_INVITE:-}          # utilisé seulement au premier démarrage
+      MESH_NODE_NAME: ${MESH_NODE_NAME:-docker-node}
+      MESH_SEEDS: ${MESH_SEEDS:-}            # ex. vpn.example.org:51820
+      MESH_AUTO_UP: "true"
+      # Premier nœud (autorité) à la place de MESH_INVITE :
+      # MESH_INIT_MESH_NAME: homelab
+      # MESH_INIT_CIDR: 10.73.0.0/16
+      RUST_LOG: info
+    # sysctls: { net.ipv4.ip_forward: "1" }   # si ce nœud route des sous-réseaux
+
+volumes:
+  rust-mesh-state:

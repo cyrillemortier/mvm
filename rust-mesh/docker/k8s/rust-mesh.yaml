@@ -1,0 +1,447 @@
+# rust-mesh 0.5.3 : mesh « homelab », quorum Raft de 3 pods identiques, état en mémoire, admission par jeton Kubernetes.
+# Exemple versionné (Contrats v14, v15) : à copier dans le dépôt GitOps (homelab-k8s/k8s/rust-mesh/rust-mesh.yaml).
+#
+# Aucun volume persistant, AUCUN Secret, aucune invitation stockée : l'état de l'autorité (IPAM, révocations, clé, journal
+# Raft) vit en RAM (emptyDir Memory) ; la durabilité est celle du quorum (2 pods sur 3).
+#
+# Démarrage (aucune étape humaine) :
+#   1. Appliquer ce fichier. Le pod 0 (MESH_INIT_NODE) fonde le mesh si aucune autre réplique n'en porte un.
+#   2. Les pods 1 et 2 lisent leur jeton de compte de service projeté (audience rust-mesh, 10 min), génèrent leurs clés et le
+#      présentent à une réplique (http://rust-mesh-N.rust-mesh-raft:8083). L'autorité le valide par TokenReview (compte de service
+#      rust-mesh, pod listé dans MESH_RAFT_PEERS) et les admet avec le rôle `authority` ; le leader les ajoute au quorum.
+#   3. Un pod qui perd son état (suppression, remplacement de nœud, mise à jour) se réadmet seul : même nom, même IP mesh, son
+#      ancienne identité est révoquée puis retirée du quorum. Le pod 0 relancé pendant que les pods 1 et 2 tiennent le quorum
+#      REJOINT (il ne fonde un mesh que si aucune réplique ne répond avec un mesh).
+#   4. Optionnel, une fois : offrir la sortie Internet
+#        K="kubectl"
+#        $K -n rust-mesh exec rust-mesh-0 -- mesh grant rust-mesh-0 exit
+#
+# Ancre du mesh (Contrats v15) : dès qu'un mesh est fondé, le leader écrit le ConfigMap `rust-mesh-ancre` (données PUBLIQUES : mesh_id,
+# uuid, nom, clé publique d'autorité, date). Le pod 0 ne fonde QUE si ce ConfigMap n'existe pas ; s'il existe et qu'aucune réplique ne
+# porte le mesh (quorum perdu), il reste « quorum perdu : récupération nécessaire » (`mesh status`, journaux, pod non prêt) au lieu de
+# fonder un nouveau mesh en silence. Récupération volontaire (TOUS les appareils devront se réenrôler) :
+#   $K -n rust-mesh delete configmap rust-mesh-ancre   (le pod 0 le détecte et fonde seul en quelques secondes)
+# Les appareils (téléphones, PC) continuent de s'enrôler par code à usage unique généré à la demande (portail) : ce code ne vit
+# que sur l'appareil invité. Plus tard, le seul secret protégé viendra de Keycloak.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rust-mesh
+---
+# Compte de service des pods : jeton validé par les pairs (TokenReview) et accès à l'API pour le label du leader.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rust-mesh
+  namespace: rust-mesh
+---
+# Lecture et pose du label `rust-mesh.mortier.live/leader` sur le pod (MESH_K8S_LEADER_LABEL), lecture des pods.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: rust-mesh
+  namespace: rust-mesh
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, patch]
+  # Ancre publique du mesh (Contrats v15) : ConfigMap `rust-mesh-ancre`, écrit par le leader dès qu'un mesh est fondé (données
+  # publiques seulement), lu par le fondateur et par les pods admis. Sans lui, un quorum perdu ferait fonder un NOUVEAU mesh.
+  - apiGroups: [""]
+    resources: [configmaps]
+    verbs: [get, create, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rust-mesh
+  namespace: rust-mesh
+subjects:
+  - kind: ServiceAccount
+    name: rust-mesh
+    namespace: rust-mesh
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: rust-mesh
+---
+# TokenReview est une ressource sans espace de noms : ClusterRole, créé uniquement pour ce compte de service.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: rust-mesh-tokenreview
+rules:
+  - apiGroups: [authentication.k8s.io]
+    resources: [tokenreviews]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: rust-mesh-tokenreview
+subjects:
+  - kind: ServiceAccount
+    name: rust-mesh
+    namespace: rust-mesh
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: rust-mesh-tokenreview
+---
+# Service sans IP : identité réseau stable des pods du StatefulSet (rust-mesh-0.rust-mesh-raft…). Le transport Raft
+# (port 7400) passe en réalité par l'IP mesh, dans le tunnel WireGuard ; le port 8083 (admission par jeton) est joint par
+# les pods entre eux, via ces noms. publishNotReadyAddresses : un pod qui démarre doit pouvoir joindre ses pairs.
+apiVersion: v1
+kind: Service
+metadata:
+  name: rust-mesh-raft
+  namespace: rust-mesh
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: rust-mesh
+  ports:
+    - name: raft
+      port: 7400
+      targetPort: 7400
+      protocol: TCP
+    - name: admission
+      port: 8083
+      targetPort: 8083
+      protocol: TCP
+---
+# Le port d'admission (8083) n'est joignable que par les pods du StatefulSet (jamais par Traefik, oauth2-proxy ni l'extérieur).
+# Défense en profondeur : le jeton est de toute façon vérifié par TokenReview. Les autres ports gardent leur comportement.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: rust-mesh-admission
+  namespace: rust-mesh
+spec:
+  podSelector:
+    matchLabels:
+      app: rust-mesh
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: rust-mesh
+        # En hostNetwork, la source vue par un pod encore dans l'overlay Flannel lors d'un rolling update
+        # est l'IP VTEP flannel.1 du nœud (10.42.x.0/32, jamais attribuée à un pod ordinaire) ou l'IP LAN du nœud.
+        - ipBlock:
+            cidr: 10.42.0.0/32
+        - ipBlock:
+            cidr: 10.42.1.0/32
+        - ipBlock:
+            cidr: 10.42.2.0/32
+        - ipBlock:
+            cidr: 10.42.3.0/32
+        - ipBlock:
+            cidr: 192.168.100.20/30
+        - ipBlock:
+            cidr: 192.168.100.24/32
+      ports:
+        - port: 8083
+          protocol: TCP
+    # Console (8084) : Traefik seulement ; elle n'est publiée que sur le nom interne.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - port: 8084
+          protocol: TCP
+    - ports: # tous les autres ports (WireGuard, portail, relais) comme avant
+        - port: 51820
+          protocol: UDP
+        - port: 7400
+          protocol: TCP
+        - port: 8081
+          protocol: TCP
+        - port: 8082
+          protocol: TCP
+---
+# Au plus un pod indisponible lors des évictions volontaires (drain de nœud, mise à jour du cluster) : le quorum (2 sur 3) tient.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: rust-mesh
+  namespace: rust-mesh
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: rust-mesh
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: rust-mesh
+  namespace: rust-mesh
+spec:
+  serviceName: rust-mesh-raft
+  replicas: 3
+  # Contrats v15 : UN pod à la fois, au démarrage comme à la mise à jour. En Parallel, deux pods redémarrés à quelques secondes
+  # d'intervalle (incident du 2026-11-25) font perdre 2 votants sur 3, donc le quorum et tout l'état en mémoire.
+  podManagementPolicy: OrderedReady
+  # Un pod à la fois : comportement par défaut de RollingUpdate. `rollingUpdate.maxUnavailable`
+  # n'est pas écrit : sans la feature gate MaxUnavailableStatefulSet (k3s 1.36), l'API l'efface
+  # et ArgoCD reste « OutOfSync ».
+  updateStrategy:
+    type: RollingUpdate
+  # Le pod suivant n'est remplacé que 20 s après que le précédent est PRÊT (`mesh ready` : votant ayant rattrapé le leader).
+  minReadySeconds: 20
+  selector:
+    matchLabels:
+      app: rust-mesh
+  template:
+    metadata:
+      labels:
+        app: rust-mesh
+        rust-mesh.mortier.live/portail: "true"
+    spec:
+      serviceAccountName: rust-mesh
+      # hostNetwork indispensable pour le perçage direct IPv6 vers les appareils 4G (Contrats v22) :
+      # le réseau de pods Flannel utilise un préfixe ULA (fd00:100:60:4200::/56) avec MASQUERADE --random-fully,
+      # ce qui masque l'adresse IPv6 publique GUA SLAAC du nœud (2000::/3) à probe6() et réécrit le port source 51820.
+      # En hostNetwork (1 pod par nœud grâce à podAntiAffinity), chaque pod découvre et annonce directement la GUA
+      # SLAAC 2000::/3 du nœud sur [::]:51820 dans Hello.local_endpoints, permettant la bascule relais WSS -> IPv6 direct.
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      enableServiceLinks: false
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app: rust-mesh
+      containers:
+        - name: rust-mesh
+          image: ghcr.io/cyrillemortier/mvm:0.16.7
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MESH_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name # rust-mesh-0, -1, -2
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            # Console d'administration réservée au réseau local (Contrats v17) : liée à l'IP du POD, jamais à 0.0.0.0
+            # (l'IP mesh la rendrait joignable des pairs) ; publiée par Traefik sur le seul nom interne.
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: MESH_CONSOLE_ADDR
+              value: "$(POD_IP):8084"
+            # Fondation : réservée au pod 0, et seulement si aucune réplique ne porte déjà un mesh (sinon il rejoint par jeton).
+            - name: MESH_INIT_NODE
+              value: rust-mesh-0
+            - name: MESH_INIT_MESH_NAME
+              value: homelab
+            - name: MESH_INIT_CIDR
+              value: 10.73.0.0/16
+            - name: MESH_INIT_ROUTES
+              value: 192.168.100.0/24
+            # Admission des pods par jeton de compte de service (Contrats v14). Aucune invitation, aucun Secret.
+            - name: MESH_K8S_ADMISSION
+              value: "on"
+            - name: MESH_K8S_TOKEN_FILE
+              value: /var/run/secrets/rust-mesh/token # volume projeté ci-dessous
+            - name: MESH_K8S_AUDIENCE
+              value: rust-mesh
+            - name: MESH_K8S_SERVICE_ACCOUNT
+              value: rust-mesh
+            - name: MESH_K8S_SERVICE
+              value: rust-mesh-raft
+            - name: MESH_K8S_ADMISSION_ADDR
+              value: 0.0.0.0:8083
+            - name: MESH_K8S_FOUNDER_WAIT
+              value: "10" # secondes pendant lesquelles le pod 0 cherche un quorum existant avant de fonder
+            - name: MESH_LISTEN_PORT
+              value: "51820"
+            # Un seed par pod (VIP MetalLB .207/.208/.209) : les clients gardent un seed si un pod tombe.
+            - name: MESH_SEEDS
+              value: 192.168.100.207:51820,192.168.100.208:51820,192.168.100.209:51820
+            - name: MESH_AUTO_UP
+              value: "true"
+            # Portail d'enrôlement des appareils (portail.yaml) et entrée publique : servis par tout pod devenu autorité.
+            - name: MESH_PORTAL_ADDR
+              value: 0.0.0.0:8081
+            - name: MESH_PUBLIC_URL
+              value: https://mesh.example.com
+            - name: MESH_PRIVATE_URL
+              value: https://mesh-console.internal.example
+            - name: MESH_RELAY_ADDR
+              value: 0.0.0.0:8082
+            - name: MESH_RELAY_WS
+              value: "on"
+            - name: MESH_ANDROID_CERT_SHA256
+              value: "22:FD:18:ED:FF:A9:1E:5E:8D:81:B1:B2:D9:F5:E8:FD:BB:C9:E9:20:23:86:79:4F:71:54:2F:1A:2C:BC:20:48"
+            # Quorum Raft en mémoire (Contrats v13) : pas de MESH_STATE_KEY_FILE, pas de volume persistant.
+            - name: MESH_RAFT
+              value: "on"
+            - name: MESH_RAFT_STORAGE
+              value: memory
+            - name: MESH_RAFT_ADDR
+              value: 0.0.0.0:7400
+            - name: MESH_RAFT_PEERS
+              value: rust-mesh-0,rust-mesh-1,rust-mesh-2 # les seuls pods admissibles par jeton
+            - name: MESH_RAFT_REPLICAS
+              value: "3"
+            # Nœud de sortie : offert dès que `mesh grant <pod> exit` a été fait (rechargement à chaud du certificat).
+            # Politique du réseau : rôles donnés par défaut à un appareil enrôlé par code (member, invite
+            # seulement ; exit et authority s'accordent un par un avec `mesh grant`). Contrats v16.
+            - name: MESH_DEFAULT_ROLES
+              value: "member,invite"
+            - name: MESH_EXIT_NODE
+              value: "on"
+            - name: MESH_EXIT_DNS
+              value: "192.168.100.201"
+            # DNS partagé du homelab (Contrats v25) : les appareils du mesh résolvent *.priv/lab/ops.example.internal auprès d'AdGuard
+            # (192.168.100.201), à travers le tunnel. Comme la route 192.168.100.0/24 (MESH_INIT_ROUTES) et la
+            # sortie, il est annoncé par tout pod ayant le rôle `dns` et dont une route couvre le serveur.
+            - name: MESH_DNS_SHARE
+              value: "priv.example.internal=192.168.100.201;lab.example.internal=192.168.100.201;ops.example.internal=192.168.100.201"
+            - name: RUST_LOG
+              value: info
+            - name: TZ
+              value: Europe/Paris
+          ports:
+            - name: wireguard
+              containerPort: 51820
+              protocol: UDP
+            - name: raft
+              containerPort: 7400
+              protocol: TCP
+            - name: portail
+              containerPort: 8081
+              protocol: TCP
+            - name: entree
+              containerPort: 8082
+              protocol: TCP
+            - name: admission
+              containerPort: 8083
+              protocol: TCP
+            - name: console
+              containerPort: 8084
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop: [ALL]
+              add: [NET_ADMIN]
+          volumeMounts:
+            - name: state
+              mountPath: /var/lib/rust-mesh
+            - name: k8s-token
+              mountPath: /var/run/secrets/rust-mesh
+              readOnly: true
+            - name: tun
+              mountPath: /dev/net/tun
+          # `mesh ready` : code 0 seulement si le pod est leader, ou votant du quorum ayant rattrapé le journal du leader.
+          # Un pod en « quorum perdu : récupération nécessaire » n'est jamais prêt (et bloque la suite du déploiement).
+          readinessProbe:
+            exec:
+              command: [mesh, ready]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 384Mi # l'état en RAM (emptyDir Memory) compte dans la limite du pod
+      volumes:
+        - name: state
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
+        # Jeton de compte de service dédié : audience propre au mesh, durée de vie courte, renouvelé par le kubelet.
+        - name: k8s-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: rust-mesh
+                  expirationSeconds: 600
+                  path: token
+        - name: tun
+          hostPath:
+            path: /dev/net/tun
+            type: CharDevice
+---
+# Une VIP UDP par pod (les pairs doivent joindre CHAQUE pod, pas un équilibrage entre eux).
+apiVersion: v1
+kind: Service
+metadata:
+  name: rust-mesh-0
+  namespace: rust-mesh
+  annotations:
+    metallb.universe.tf/address-pool: homelab-pool
+    metallb.universe.tf/loadBalancerIPs: 192.168.100.207
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Cluster
+  selector:
+    statefulset.kubernetes.io/pod-name: rust-mesh-0
+  ports:
+    - name: wireguard
+      port: 51820
+      targetPort: 51820
+      protocol: UDP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rust-mesh-1
+  namespace: rust-mesh
+  annotations:
+    metallb.universe.tf/address-pool: homelab-pool
+    metallb.universe.tf/loadBalancerIPs: 192.168.100.208
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Cluster
+  selector:
+    statefulset.kubernetes.io/pod-name: rust-mesh-1
+  ports:
+    - name: wireguard
+      port: 51820
+      targetPort: 51820
+      protocol: UDP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rust-mesh-2
+  namespace: rust-mesh
+  annotations:
+    metallb.universe.tf/address-pool: homelab-pool
+    metallb.universe.tf/loadBalancerIPs: 192.168.100.209
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Cluster
+  selector:
+    statefulset.kubernetes.io/pod-name: rust-mesh-2
+  ports:
+    - name: wireguard
+      port: 51820
+      targetPort: 51820
+      protocol: UDP

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mentions légales, RGPD &amp; Outillage CRA — MVM (Mortier VPN Mesh)</title>
+  <meta name="description" content="Mentions légales LCEN, protection des données personnelles RGPD et périmètre des livrables techniques Cyber Resilience Act (SBOM CycloneDX 1.5, security.txt RFC 9116) de MVM (Mortier VPN Mesh)." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://vpn.mortier.live/mentions-legales" />
+  <meta property="og:title" content="Mentions légales &amp; RGPD — MVM (Mortier VPN Mesh)" />
+  <meta property="og:url" content="https://vpn.mortier.live/mentions-legales" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/theme.css?v=0.16.13" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/icon.svg" alt="" width="24" height="24" />
+        <span class="brand-title">MVM</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="/">Offres &amp; Tarifs</a>
+        <a href="/#telecharger">Télécharger</a>
+        <a href="/doc">Documentation</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm nav-dl-cta" href="/#telecharger" data-dl="nav-cta">Télécharger</a>
+        <div class="lang-switch" aria-label="Langue">
+          <a href="/mentions-legales" class="active">FR</a>
+          <a href="/en/">EN</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="subpage">
+    <div class="container">
+      <div class="page-hero">
+        <span class="eyebrow">Informations juridiques &amp; conformité · v0.16.6</span>
+        <h1>Mentions légales, RGPD et livrables Cyber Resilience Act</h1>
+        <p>
+          Cadre légal, politique de confidentialité et périmètre exact des livrables techniques applicables au site <code>vpn.mortier.live</code> et au logiciel <strong>MVM (Mortier VPN Mesh)</strong>.
+        </p>
+      </div>
+
+      <div class="stack-md">
+        <section class="doc-callout" style="margin:0">
+          <p style="font-size:0.88rem">
+            <strong>Modalités commerciales :</strong> usage personnel gratuit jusqu'à 10 appareils personnels et essais professionnels de 14 jours sur demande auprès de <a class="link-accent" href="mailto:contact@mortier.live">contact@mortier.live</a>. Aucun paiement automatisé en ligne n'est activé avant publication complète des mentions d'immatriculation commerciale (SIRET / TVA intracommunautaire) sur cette page.
+          </p>
+        </section>
+
+        <section class="card" id="editeur">
+          <h2 style="font-size:1.15rem;margin-bottom:10px">1. Éditeur &amp; Hébergement (LCEN)</h2>
+          <ul>
+            <li><strong>Éditeur</strong> : Cyrille Mortier — enseigne <strong>MVM (Mortier VPN Mesh) / mortier.live</strong> (France).</li>
+            <li><strong>Contact général &amp; licences professionnelles</strong> : <a class="link-accent" href="mailto:contact@mortier.live">contact@mortier.live</a></li>
+            <li><strong>Contact sécurité &amp; divulgation coordonnée</strong> : <a class="link-accent" href="mailto:security@mortier.live">security@mortier.live</a> (<a class="link-accent" href="/.well-known/security.txt">/.well-known/security.txt</a>)</li>
+            <li><strong>Hébergement</strong> : infrastructure auto-hébergée en France (Auvergne-Rhône-Alpes), exposée en HTTPS via Cloudflare Tunnel sans ouverture de port entrant.</li>
+          </ul>
+        </section>
+
+        <section class="card" id="rgpd">
+          <h2 style="font-size:1.15rem;margin-bottom:10px">2. Protection des données personnelles (RGPD — UE 2016/679)</h2>
+          <ul>
+            <li><strong>Site <code>vpn.mortier.live</code></strong> : zéro cookie publicitaire, zéro traceur tiers, zéro ressource CDN externe. Le compteur interne d'audience (<code>/api/pulse</code>) utilise exclusivement un condensat HMAC-SHA256 à sel aléatoire quotidien conservé en mémoire vive, sans journalisation d'adresse IP.</li>
+            <li><strong>Vérification de licence</strong> : seul le compteur anonyme de postes actifs rattaché au code réseau est vérifié. Aucun nom d'hôte, adresse IP privée, identifiant d'annuaire ni trafic applicatif n'est collecté.</li>
+            <li><strong>Droits RGPD</strong> : toute demande d'accès, de rectification ou d'opposition s'exerce auprès de <a class="link-accent" href="mailto:contact@mortier.live">contact@mortier.live</a>, avec possibilité de saisine de la CNIL.</li>
+          </ul>
+        </section>
+
+        <section class="card" id="securite-cra">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+            <h2 style="font-size:1.15rem">3. Outillage technique Cyber Resilience Act (Règlement UE 2024/2847)</h2>
+            <span class="badge badge-accent">SBOM CycloneDX 1.5 · RFC 9116</span>
+          </div>
+          <p>
+            MVM fournit des livrables d'ingénierie destinés à documenter et faciliter les audits de sécurité clients en vue des exigences techniques du Règlement (UE) 2024/2847, <strong>sans revendiquer de certification réglementaire automatique ni se substituer à l'homologation interne propre à chaque organisation</strong> :
+          </p>
+          <ul>
+            <li><strong>Divulgation coordonnée des vulnérabilités (CVD)</strong> : point d'entrée normalisé RFC 9116 sur <a class="link-accent" href="/.well-known/security.txt">/.well-known/security.txt</a> (<a class="link-accent" href="mailto:security@mortier.live">security@mortier.live</a>) avec accusé de réception sous 48 heures ouvrées.</li>
+            <li><strong>Maintien en condition de sécurité</strong> : publication de correctifs de sécurité pendant <strong>5 ans</strong> sur chaque branche majeure supportée.</li>
+            <li><strong>Traçabilité logicielle &amp; intégrité</strong> : inventaire <strong>SBOM CycloneDX 1.5</strong> livré à chaque version, condensats publics <code>SHA256SUMS</code> et signature Ed25519 des modules chargés à chaud.</li>
+          </ul>
+        </section>
+
+        <section class="card" id="propriete">
+          <h2 style="font-size:1.15rem;margin-bottom:10px">4. Propriété intellectuelle &amp; Droit applicable</h2>
+          <p>
+            Les binaires, modules, codes sources et documentations de <strong>MVM / Mortier VPN Mesh (<code>rust-mesh</code>)</strong> relèvent des <a class="link-accent" href="/licence">conditions de licence MVM</a> (<code>LicenseRef-RustMesh-Proprietary</code>) et sont régis par le droit français.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Cyrille Mortier · MVM (Mortier VPN Mesh) · v0.16.6</span>
+      <div class="footer-links">
+        <a href="https://github.com/cyrillemortier/mvm" rel="noopener">Code source (GitHub)</a>
+        <a href="/">Offres &amp; Tarifs</a>
+        <a href="/doc">Documentation</a>
+        <a href="/licence">Conditions de licence</a>
+        <a href="/changelog">Changelog</a>
+        <a href="/.well-known/security.txt">security.txt</a>
+        <a href="/contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/theme.js?v=0.16.13"></script>
+</body>
+</html>

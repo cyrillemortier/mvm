@@ -1,0 +1,22 @@
+[package]
+name = "mesh-modules"
+description = "Distribution P2P Mesh-First, cache local partagé et superviseur des sidecars officiels signés Ed25519 / PQ ML-KEM-768."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mesh-core.workspace = true
+mesh-crypto.workspace = true
+anyhow.workspace = true
+base64.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+ureq = { version = "3.5", default-features = false, features = ["rustls"] }
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,45 @@
+name: rust-mesh
+arch: "__ARCH__"
+platform: linux
+version: "__VERSION__"
+release: "1"
+section: net
+priority: optional
+maintainer: "Cyrille Mortier <cyrille@mortier.live>"
+description: |
+  rust-mesh — VPN mesh pair à pair WireGuard en Rust (post-quantique ML-KEM-768)
+  Relie les machines sans serveur central tiers : WireGuard boringtun en espace
+  utilisateur, échange de clé hybride ML-KEM-768, relais WSS en 4G/CGNAT et
+  quorum Raft + FROST 2-sur-3.
+homepage: "https://vpn.mortier.live"
+license: "LicenseRef-RustMesh-Proprietary"
+
+contents:
+  - src: "__BIN__"
+    dst: /usr/local/bin/mesh
+    file_info:
+      mode: 0755
+  - src: rust-mesh/packaging/linux/rust-mesh.service
+    dst: /etc/systemd/system/rust-mesh.service
+    file_info:
+      mode: 0644
+  - src: rust-mesh/assets/icon.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/rust-mesh.svg
+    file_info:
+      mode: 0644
+  - src: rust-mesh/packaging/linux/rust-mesh.desktop
+    dst: /usr/share/applications/rust-mesh.desktop
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/doc/rust-mesh/LICENSE
+    file_info:
+      mode: 0644
+  - src: THIRD-PARTY-NOTICES.txt
+    dst: /usr/share/doc/rust-mesh/THIRD-PARTY-NOTICES.txt
+    file_info:
+      mode: 0644
+
+scripts:
+  postinstall: rust-mesh/packaging/linux/postinstall.sh
+  preremove: rust-mesh/packaging/linux/preremove.sh

@@ -1,0 +1,175 @@
+# =============================================================================
+# MVM / rust-mesh — Infrastructure Kubernetes Cloud Éphémère « Blind Discover »
+# =============================================================================
+# Manifeste de référence pour déployer l'espace de noms isolé `mvm-discover-cloud`
+# sur un cluster Kubernetes européen externe (Scaleway Kapsule, OVHcloud MKS,
+# Hetzner Cloud K8s).
+#
+# Garanties d'architecture (Zero-Knowledge & scale-to-zero) :
+# - Aucun secret, aucune clé privée d'autorité ni aucun volume persistant monté ;
+# - Isolation réseau Est-Ouest par défaut (`NetworkPolicy` deny-all + egress vide) ;
+# - Quotas CPU/RAM/Stockage stricts au niveau namespace (`ResourceQuota` + `LimitRange`) ;
+# - Durée de vie bornée par Pod (`activeDeadlineSeconds` + arrêt automatique à TTL).
+# =============================================================================
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mvm-discover-cloud
+  labels:
+    app.kubernetes.io/part-of: mvm-discover
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: mvm-discover-cloud-quota
+  namespace: mvm-discover-cloud
+spec:
+  hard:
+    pods: "200"
+    requests.cpu: "2"
+    requests.memory: "2560Mi"
+    limits.cpu: "10"
+    limits.memory: "5120Mi"
+    requests.ephemeral-storage: "2Gi"
+    limits.ephemeral-storage: "4Gi"
+    services: "200"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: mvm-discover-cloud-limits
+  namespace: mvm-discover-cloud
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 10m
+        memory: 12Mi
+        ephemeral-storage: 8Mi
+      default:
+        cpu: 50m
+        memory: 24Mi
+        ephemeral-storage: 16Mi
+      max:
+        cpu: 100m
+        memory: 64Mi
+        ephemeral-storage: 32Mi
+---
+# Refus par défaut de tout trafic Est-Ouest (Ingress & Egress) dans `mvm-discover-cloud`.
+# Chaque Pod éphémère reçoit uniquement sa propre NetworkPolicy Ingress (8080/TCP + 3478/UDP)
+# générée par `GET /api/v1/discover/pod-manifest/{mesh_id}` et conserve `egress: []`.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all-east-west
+  namespace: mvm-discover-cloud
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# =============================================================================
+# Exemple de Pod éphémère isolé pour un réseau (`mesh_id` = ababababababab...)
+# En production, ce bloc est généré dynamiquement par :
+#   GET /api/v1/discover/pod-manifest/{mesh_id}
+# et supprimé automatiquement par le contrôleur dès expiration (`scale-to-zero`).
+# =============================================================================
+apiVersion: v1
+kind: Pod
+metadata:
+  name: discover-relay-abababababab
+  namespace: mvm-discover-cloud
+  labels:
+    app.kubernetes.io/name: mvm-ephemeral-discover
+    mvm.mortier.live/mesh-id: "abababababababababababababababab"
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 600
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: ephemeral-relay
+      image: ghcr.io/cyrillemortier/mvm-tower:0.16.2
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: TOWER_EPHEMERAL_ONLY_MESH_ID
+          value: "abababababababababababababababab"
+        - name: TOWER_EPHEMERAL_AUTHORITY_KEY
+          value: "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+        - name: TOWER_EPHEMERAL_TTL_SECS
+          value: "600"
+        - name: TOWER_EPHEMERAL_MAX_KBPS
+          value: "4096"
+        - name: TOWER_PUBLIC_ADDR
+          value: "0.0.0.0:8080"
+        - name: TOWER_DISCOVER_BASE_URL
+          value: "https://discover.mortier.live"
+      ports:
+        - name: wss-relay
+          containerPort: 8080
+          protocol: TCP
+        - name: stun-udp
+          containerPort: 3478
+          protocol: UDP
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 12Mi
+        limits:
+          cpu: 50m
+          memory: 24Mi
+          ephemeral-storage: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: discover-relay-abababababab
+  namespace: mvm-discover-cloud
+  labels:
+    app.kubernetes.io/name: mvm-ephemeral-discover
+    mvm.mortier.live/mesh-id: "abababababababababababababababab"
+spec:
+  selector:
+    mvm.mortier.live/mesh-id: "abababababababababababababababab"
+  ports:
+    - name: wss-relay
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+    - name: stun-udp
+      port: 3478
+      targetPort: 3478
+      protocol: UDP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: discover-relay-abababababab-isolation
+  namespace: mvm-discover-cloud
+spec:
+  podSelector:
+    matchLabels:
+      mvm.mortier.live/mesh-id: "abababababababababababababababab"
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: UDP
+          port: 3478
+  egress: []

@@ -1,0 +1,125 @@
+MVM (MORTIER VPN MESH) — ARCHITECTURE DE LICENCES OPEN CORE & CODE 100 % AUDITABLE
+MVM (MORTIER VPN MESH) — OPEN CORE & 100% AUDITABLE SOURCE LICENSING
+
+Copyright (c) 2026 Cyrille Mortier — mortier.live
+
+================================================================================
+FRANÇAIS — DÉCOUPAGE DES LICENCES DU DÉPÔT UNIQUE
+================================================================================
+
+Le dépôt officiel MVM / Mortier VPN Mesh (« rust-mesh ») publie 100 % de son
+code source selon un modèle Open Core transparent distinguant clairement le
+socle ouvert Apache-2.0 et les modules Entreprise Source-Available :
+
+1. SOCLE, PROTOCOLE, CLIENTS & INTÉGRATIONS COMMUNAUTAIRES — Apache-2.0
+   Texte intégral : voir le fichier ./LICENSE-APACHE
+   Identifiant SPDX : Apache-2.0
+
+   Les répertoires suivants sont distribués sous licence open-source permissive
+   Apache License, Version 2.0 :
+   - rust-mesh/crates/mesh-core      (types fondamentaux, certificats, IPAM, jetons)
+   - rust-mesh/crates/mesh-crypto    (Ed25519, X25519 WireGuard, ML-KEM-768, FROST)
+   - rust-mesh/crates/mesh-ipc       (protocole IPC local JSON sur socket Unix / pipe Windows)
+   - rust-mesh/crates/mesh-android   (pont JNI Rust pour VpnService Android)
+   - rust-mesh/crates/mesh-tray      (icône système de pilotage client)
+   - rust-mesh/crates/mesh-winsvc    (hôte de service système Windows)
+   - contrib/**                      (connecteurs et paquets communautaires : Home Assistant,
+                                      Jeedom, MikroTik RouterOS, OpenWrt, etc.)
+
+2. MODULES ENTREPRISE, GOUVERNANCE & TOUR DE CONTRÔLE — Source-Available
+   Texte intégral : voir le fichier ./LICENSE-ENTERPRISE
+   Identifiant SPDX : LicenseRef-RustMesh-Proprietary
+
+   Les répertoires suivants constituent les Modules Entreprise, de plan de
+   données complet, de consensus et de tour de contrôle (code source 100 %
+   public et auditable) :
+   - rust-mesh/crates/mesh-modules
+   - rust-mesh/crates/mesh-oidc
+   - rust-mesh/crates/mesh-egress
+   - rust-mesh/crates/mesh-audit
+   - rust-mesh/crates/mesh-admin-gui
+   - rust-mesh/crates/mesh-raft
+   - rust-mesh/crates/mesh-tower
+   - rust-mesh/crates/mesh-proto
+   - rust-mesh/crates/mesh-dataplane
+   - rust-mesh/crates/mesh-platform
+   - rust-mesh/crates/mesh-node
+   - rust-mesh/crates/mesh-web
+   - rust-mesh/crates/mesh-daemon
+   - rust-mesh/crates/mesh-agent
+
+   Résumé des droits accordés par LICENSE-ENTERPRISE :
+   - Gratuit : lecture et audit de sécurité du code source, compilation de test
+     ou de contribution (PR), usage personnel non commercial jusqu'à 10 appareils
+     et évaluation professionnelle pendant 14 jours.
+   - Licence commerciale active requise (certificat LicenseCert signé Ed25519) :
+     toute mise en production en entreprise, administration ou activité
+     économique, ainsi que toute offre infogérée / MSP / SaaS.
+
+3. DÉPENDANCES TIERCES & MARQUES
+   - L'inventaire SPDX complet des bibliothèques tierces permissives embarquées
+     figure dans ./THIRD-PARTY-NOTICES.txt et ./rust-mesh/docs/sbom.cdx.json.
+   - Les marques « MVM », « Mortier VPN Mesh » et le logo bouclier sont régis
+     par ./TRADEMARK.md.
+   - Toute contribution au dépôt est soumise à ./CLA.md.
+
+================================================================================
+ENGLISH — MONOREPO OPEN CORE LICENSING SPLIT
+================================================================================
+
+The official MVM / Mortier VPN Mesh ("rust-mesh") monorepo publishes 100% of its
+source code under a transparent Open Core model separating Apache-2.0 open-source
+foundations from Source-Available Enterprise modules:
+
+1. CORE PRIMITIVES, IPC, CLIENTS & COMMUNITY INTEGRATIONS — Apache-2.0
+   Full license text: see ./LICENSE-APACHE
+   SPDX-License-Identifier: Apache-2.0
+
+   The following paths are licensed under the permissive open-source Apache
+   License, Version 2.0:
+   - rust-mesh/crates/mesh-core      (shared types, member certificates, IPAM, tokens)
+   - rust-mesh/crates/mesh-crypto    (Ed25519, WireGuard X25519, ML-KEM-768, FROST)
+   - rust-mesh/crates/mesh-ipc       (line-delimited JSON local IPC over Unix socket / Named Pipe)
+   - rust-mesh/crates/mesh-android   (Rust JNI bridge for Android VpnService)
+   - rust-mesh/crates/mesh-tray      (desktop system tray controller)
+   - rust-mesh/crates/mesh-winsvc    (Windows system service wrapper)
+   - contrib/**                      (community integrations and packaging: Home Assistant,
+                                      Jeedom, MikroTik RouterOS, OpenWrt, etc.)
+
+2. ENTERPRISE MODULES, GOVERNANCE & CONTROL TOWER — Source-Available
+   Full license text: see ./LICENSE-ENTERPRISE
+   SPDX-License-Identifier: LicenseRef-RustMesh-Proprietary
+
+   The following crates comprise the Enterprise, full data-plane, quorum, and
+   control-tower components (100% public and auditable source code):
+   - rust-mesh/crates/mesh-modules
+   - rust-mesh/crates/mesh-oidc
+   - rust-mesh/crates/mesh-egress
+   - rust-mesh/crates/mesh-audit
+   - rust-mesh/crates/mesh-admin-gui
+   - rust-mesh/crates/mesh-raft
+   - rust-mesh/crates/mesh-tower
+   - rust-mesh/crates/mesh-proto
+   - rust-mesh/crates/mesh-dataplane
+   - rust-mesh/crates/mesh-platform
+   - rust-mesh/crates/mesh-node
+   - rust-mesh/crates/mesh-web
+   - rust-mesh/crates/mesh-daemon
+   - rust-mesh/crates/mesh-agent
+
+   Summary of rights under LICENSE-ENTERPRISE:
+   - Free of charge: reading and security auditing of the source code, compiling
+     for testing or Pull Request contributions, non-commercial personal use on
+     up to 10 devices, and 14-day professional evaluation.
+   - Active commercial license required (Ed25519-signed LicenseCert): any
+     production deployment within a business, public agency, or economic
+     activity, as well as any managed service / MSP / SaaS offering.
+
+3. THIRD-PARTY NOTICES & TRADEMARKS
+   - Permissive third-party open-source notices and CycloneDX 1.5 SBOM are
+     maintained in ./THIRD-PARTY-NOTICES.txt and ./rust-mesh/docs/sbom.cdx.json.
+   - The "MVM" and "Mortier VPN Mesh" wordmarks and shield logo are governed by
+     ./TRADEMARK.md.
+   - All external contributions are governed by ./CLA.md.
+
+Contact : contact@mortier.live — https://vpn.mortier.live

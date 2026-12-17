@@ -1,0 +1,63 @@
+# Modèle Stalwart Mail pour le Pack SI Souverain
+# Messagerie administrative interne uniquement — séparation stricte avec MSSanté/Mailiz.
+
+[server]
+hostname = "mail.__SI_SOUVERAIN_DOMAIN__"
+max-connections = 1024
+
+[server.listener.smtps]
+bind = ["0.0.0.0:465"]
+protocol = "smtp"
+tls.implicit = true
+
+[server.listener.submission]
+bind = ["0.0.0.0:587"]
+protocol = "smtp"
+
+[server.listener.imaps]
+bind = ["0.0.0.0:993"]
+protocol = "imap"
+tls.implicit = true
+
+[storage]
+data = "rocksdb"
+fts = "rocksdb"
+blob = "rocksdb"
+lookup = "rocksdb"
+directory = "oidc"
+
+[store.rocksdb]
+type = "rocksdb"
+path = "/opt/stalwart-mail/data/db"
+compression = "lz4"
+
+# Authentification OIDC OAUTHBEARER via Keycloak
+[directory.oidc]
+type = "oidc"
+endpoint.url = "https://auth.__SI_SOUVERAIN_DOMAIN__/realms/si-souverain/protocol/openid-connect/userinfo"
+endpoint.method = "userinfo"
+fields.email = "email"
+fields.name = "name"
+
+[authentication.oauth]
+enabled = true
+introspection.url = "https://auth.__SI_SOUVERAIN_DOMAIN__/realms/si-souverain/protocol/openid-connect/token/introspect"
+introspection.client-id = "stalwart"
+introspection.client-secret = "__OIDC_CLIENT_SECRET_STALWART__"
+
+# Signature DKIM, SPF et DMARC stricts pour le domaine interne
+[signature.dkim]
+sign = ["if(is_local_domain('*', sender_domain), 'rsa-__SI_SOUVERAIN_DOMAIN__', false)"]
+
+[auth.dkim]
+verify = "strict"
+
+[auth.spf]
+verify = "strict"
+
+[auth.dmarc]
+verify = "strict"
+
+[queue.outbound]
+# Séparation stricte : aucune passerelle vers MSSanté/Mailiz depuis la messagerie interne
+next-hop = "local"
