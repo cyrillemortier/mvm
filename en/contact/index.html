@@ -13,7 +13,8 @@
   <meta property="og:title" content="Contact &amp; Trial / Quote Request — MVM (Mortier VPN Mesh)" />
   <meta property="og:url" content="https://vpn.mortier.live/en/contact" />
   <link rel="icon" type="image/svg+xml" href="/mvm/icon.svg" />
-  <link rel="stylesheet" href="/mvm/theme.css?v=0.16.13" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/mvm/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/mvm/theme.css?v=0.16.15" />
 </head>
 <body>
   <header class="nav">
@@ -95,14 +96,18 @@
               <input id="c-org" type="text" placeholder="Acme Corp" />
             </div>
           </div>
+          <div class="field">
+            <label for="c-email">Work email</label>
+            <input id="c-email" type="email" placeholder="jane.doe@company.eu" />
+          </div>
           <div class="form-grid">
             <div class="field">
-              <label for="c-email">Work email</label>
-              <input id="c-email" type="email" placeholder="jane.doe@company.eu" />
+              <label for="c-nodes">Number of machines / endpoints</label>
+              <input id="c-nodes" type="number" min="1" max="10000" value="25" />
             </div>
             <div class="field">
-              <label for="c-nodes">Estimated endpoints</label>
-              <input id="c-nodes" type="number" min="1" max="10000" value="25" />
+              <label for="c-users">Number of solution users</label>
+              <input id="c-users" type="number" min="1" max="10000" value="25" />
             </div>
           </div>
           <div class="field">
@@ -160,6 +165,6 @@
     </div>
   </footer>
 
-  <script src="/mvm/theme.js?v=0.16.13"></script>
+  <script src="/mvm/theme.js?v=0.16.15"></script>
 </body>
 </html>

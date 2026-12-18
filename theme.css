@@ -755,7 +755,57 @@ tr.group-row td {
   display: flex;
   align-items: center;
   gap: 14px;
+  margin-top: 8px;
+}
+
+.dim-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   margin-top: 12px;
+}
+
+.dim-box {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: #ffffff;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.dim-box[hidden] {
+  display: none !important;
+}
+
+.dim-box.is-active-billing {
+  border-color: var(--accent-border);
+  background-color: var(--surface-subtle);
+}
+
+.dim-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.dim-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.dim-meta {
+  font-size: 0.77rem;
+  color: var(--text-tertiary);
+}
+
+.dim-unit {
+  font-family: var(--font-mono);
+  font-size: 0.81rem;
+  color: var(--text-tertiary);
+  min-width: 78px;
 }
 
 .range-input {

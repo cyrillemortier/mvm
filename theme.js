@@ -1,4 +1,4 @@
-/* MVM (Mortier VPN Mesh) v0.16.13 — Navigation, OS/CPU Auto-Detection Downloader, Pricing Calculator, Doc Helpers, Contact Quote Summary & Pulse Analytics */
+/* MVM (Mortier VPN Mesh) v0.16.15 — Navigation, OS/CPU Auto-Detection Downloader, Pricing Calculator, Doc Helpers, Contact Quote Summary & Pulse Analytics */
 (function () {
   "use strict";
 
@@ -88,8 +88,10 @@
     const meta = PLAN_META[plan];
     const yearly = cfg.billing === "yearly";
     const factor = yearly ? 0.85 : 1.0;
-    const maxNodes = plan === "perso" ? 10 : 500;
+    const maxNodes = plan === "perso" ? 10 : 5000;
     const nodes = Math.max(1, Math.min(maxNodes, parseInt(cfg.nodes, 10) || (plan === "perso" ? 5 : 25)));
+    const rawUserCount = cfg.users !== undefined ? cfg.users : cfg.collabUsers;
+    const users = Math.max(1, Math.min(5000, parseInt(rawUserCount, 10) || nodes));
 
     const incSupport = plan === "workplace" || plan === "zerotrust";
     const incIdentity = plan === "workplace" || plan === "zerotrust";
@@ -100,7 +102,7 @@
     const optIdentity = plan === "perso" ? false : (incIdentity || Boolean(cfg.identity));
     const optShield = plan === "perso" ? false : (incShield || Boolean(cfg.shield));
     const optCollab = plan === "perso" ? false : Boolean(cfg.collab);
-    const collabUsers = optCollab ? Math.max(1, Math.min(500, parseInt(cfg.collabUsers, 10) || nodes)) : 0;
+    const collabUsers = optCollab ? users : 0;
 
     let optEgress = false;
     let totalGateways = 0;
@@ -212,8 +214,9 @@
         });
       }
       if (optSiSouverain) {
+        const uSuffix = " (" + users + (isEn ? (users > 1 ? " users)" : " user)") : (users > 1 ? " utilisateurs)" : " utilisateur)"));
         lines.push({
-          label: isEn ? "+ Sovereign IT deployment" : "+ Déploiement SI Souverain",
+          label: (isEn ? "+ Sovereign IT deployment" : "+ Déploiement SI Souverain") + uSuffix,
           amount: 0,
           text: isEn ? "Custom quote" : "Sur devis"
         });
@@ -244,6 +247,7 @@
       billing: yearly ? "yearly" : "monthly",
       yearly: yearly,
       nodes: nodes,
+      users: users,
       optSupport: optSupport,
       optIdentity: optIdentity,
       optShield: optShield,
@@ -394,6 +398,8 @@
       billing: "monthly",
       nodes: 25,
       savedProNodes: 25,
+      users: 25,
+      usersTouched: false,
       support: false,
       identity: false,
       shield: false,
@@ -408,6 +414,12 @@
 
     const nodesRange = document.getElementById("calc-nodes-range");
     const nodesInput = document.getElementById("calc-nodes-input");
+    const nodesHint = document.getElementById("calc-nodes-hint");
+    const nodesUnit = document.getElementById("calc-nodes-unit");
+    const usersBlock = document.getElementById("calc-users-block");
+    const usersRange = document.getElementById("calc-users-range");
+    const usersInput = document.getElementById("calc-users-input");
+    const usersHint = document.getElementById("calc-users-hint");
     const collabWrap = document.getElementById("calc-collab-wrap");
     const collabInput = document.getElementById("calc-collab-users");
     const egressWrap = document.getElementById("calc-egress-wrap");
@@ -522,13 +534,16 @@
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
 
-      // Volume slider & input bounds
+      // Volume slider & input bounds (machines & solution users)
       const maxNodes = isPerso ? 10 : 500;
       if (state.nodes > maxNodes) state.nodes = maxNodes;
       if (state.nodes < 1) state.nodes = 1;
-      if (!state.collabTouched) {
-        state.collabUsers = state.nodes;
+      if (!state.usersTouched && !state.collabTouched) {
+        state.users = state.nodes;
       }
+      if (state.users < 1) state.users = 1;
+      if (state.users > 500) state.users = 500;
+      state.collabUsers = state.users;
 
       if (nodesRange) {
         nodesRange.max = String(maxNodes);
@@ -537,6 +552,41 @@
       if (nodesInput) {
         nodesInput.max = String(maxNodes);
         nodesInput.value = String(state.nodes);
+      }
+      if (nodesUnit) {
+        nodesUnit.textContent = isPerso ? (isEn ? "devices" : "appareils") : "machines";
+      }
+      if (nodesHint) {
+        nodesHint.textContent = isPerso
+          ? (isEn ? "Up to 10 personal devices (free)" : "Jusqu'à 10 appareils personnels (gratuit)")
+          : (isEn ? "Base plan & per-machine options" : "Socle & options facturées à la machine");
+      }
+
+      if (usersBlock) {
+        usersBlock.hidden = isPerso;
+        const hasPerUserOption = !isPerso && (state.collab || state.siSouverain);
+        usersBlock.classList.toggle("is-active-billing", hasPerUserOption);
+      }
+      if (usersRange) {
+        usersRange.value = String(state.users);
+      }
+      if (usersInput) {
+        usersInput.value = String(state.users);
+      }
+      if (usersHint && !isPerso) {
+        if (state.collab) {
+          usersHint.innerHTML = '<span class="badge badge-accent">' +
+            (isEn ? "Active billing: +€2.00 / user" : "Facturation active : +2,00 € HT / utilisateur") +
+            "</span>";
+        } else if (state.siSouverain) {
+          usersHint.innerHTML = '<span class="badge badge-accent">' +
+            (isEn ? "Active: Sovereign IT user sizing" : "Dimensionnement SI Souverain actif") +
+            "</span>";
+        } else {
+          usersHint.textContent = isEn
+            ? "Quote sizing & per-user billed options"
+            : "Dimensionnement du devis & options à l'utilisateur";
+        }
       }
 
       const incBadge = '<span class="badge badge-accent">' + (isEn ? "Included" : "Inclus") + "</span>";
@@ -631,9 +681,17 @@
       // Render Summary Card
       if (sumPlan) sumPlan.textContent = quote.planLabel;
       if (sumNodes) {
-        sumNodes.textContent = quote.nodes + (isEn
-          ? (quote.nodes > 1 ? " endpoints" : " endpoint")
-          : (quote.nodes > 1 ? " postes" : " poste"));
+        if (isPerso) {
+          sumNodes.textContent = quote.nodes + (isEn
+            ? (quote.nodes > 1 ? " devices" : " device")
+            : (quote.nodes > 1 ? " appareils" : " appareil"));
+        } else {
+          const mTxt = quote.nodes + " " + (quote.nodes > 1 ? "machines" : "machine");
+          const uTxt = quote.users + " " + (isEn
+            ? (quote.users > 1 ? "users" : "user")
+            : (quote.users > 1 ? "utilisateurs" : "utilisateur"));
+          sumNodes.textContent = mTxt + " · " + uTxt;
+        }
       }
 
       if (sumLines) {
@@ -692,11 +750,11 @@
         params.set("plan", quote.plan);
         params.set("billing", quote.billing);
         params.set("nodes", String(quote.nodes));
+        if (!isPerso) {
+          params.set("users", String(quote.users));
+        }
         if (quote.activeOptCodes.length > 0) {
           params.set("opts", quote.activeOptCodes.join(","));
-        }
-        if (quote.optCollab) {
-          params.set("users", String(quote.collabUsers));
         }
         if (quote.plan === "zerotrust" && quote.extraGateways > 0) {
           params.set("gw", String(quote.extraGateways));
@@ -757,6 +815,10 @@
       nodesRange.addEventListener("input", function () {
         state.nodes = parseInt(nodesRange.value, 10) || 1;
         if (state.plan !== "perso") state.savedProNodes = state.nodes;
+        if (!state.usersTouched && !state.collabTouched) {
+          state.users = state.nodes;
+          state.collabUsers = state.nodes;
+        }
         renderCalculator();
         scheduleSimPulse();
       });
@@ -769,12 +831,43 @@
         if (!Number.isFinite(raw)) return;
         state.nodes = Math.max(1, Math.min(maxN, raw));
         if (state.plan !== "perso") state.savedProNodes = state.nodes;
-        if (!state.collabTouched) state.collabUsers = state.nodes;
+        if (!state.usersTouched && !state.collabTouched) {
+          state.users = state.nodes;
+          state.collabUsers = state.nodes;
+        }
         if (nodesRange) nodesRange.value = String(state.nodes);
         renderCalculator();
         scheduleSimPulse();
       });
       nodesInput.addEventListener("blur", function () {
+        renderCalculator();
+      });
+    }
+
+    if (usersRange) {
+      usersRange.addEventListener("input", function () {
+        state.users = Math.max(1, Math.min(500, parseInt(usersRange.value, 10) || 1));
+        state.collabUsers = state.users;
+        state.usersTouched = true;
+        state.collabTouched = true;
+        renderCalculator();
+        scheduleSimPulse();
+      });
+    }
+
+    if (usersInput) {
+      usersInput.addEventListener("input", function () {
+        const raw = parseInt(usersInput.value, 10);
+        if (!Number.isFinite(raw)) return;
+        state.users = Math.max(1, Math.min(500, raw));
+        state.collabUsers = state.users;
+        state.usersTouched = true;
+        state.collabTouched = true;
+        if (usersRange) usersRange.value = String(state.users);
+        renderCalculator();
+        scheduleSimPulse();
+      });
+      usersInput.addEventListener("blur", function () {
         renderCalculator();
       });
     }
@@ -788,7 +881,10 @@
         else if (opt === "ext-shield-siem") state.shield = on;
         else if (opt === "ext-collab") {
           state.collab = on;
-          if (on && !state.collabTouched) state.collabUsers = state.nodes;
+          if (on && !state.usersTouched && !state.collabTouched) {
+            state.users = state.nodes;
+            state.collabUsers = state.nodes;
+          }
         } else if (opt === "infra-egress") {
           state.egress = on;
           if (on && state.gateways < 1) state.gateways = 1;
@@ -805,8 +901,10 @@
       collabInput.addEventListener("input", function () {
         const raw = parseInt(collabInput.value, 10);
         if (!Number.isFinite(raw)) return;
+        state.usersTouched = true;
         state.collabTouched = true;
-        state.collabUsers = Math.max(1, Math.min(500, raw));
+        state.users = Math.max(1, Math.min(500, raw));
+        state.collabUsers = state.users;
         renderCalculator();
         scheduleSimPulse();
       });
@@ -1301,6 +1399,7 @@
     const orgInput = document.getElementById("c-org");
     const emailInput = document.getElementById("c-email");
     const nodesField = document.getElementById("c-nodes");
+    const usersField = document.getElementById("c-users");
     const notesField = document.getElementById("c-notes");
     const previewField = document.getElementById("c-preview");
     const mailtoLink = document.getElementById("c-mailto");
@@ -1309,6 +1408,7 @@
     let activeTopic = "trial";
     let quoteSummaryText = "";
     let parsedQuote = null;
+    let baseSimCfg = null;
 
     if (params.has("plan")) {
       const rawPlan = params.get("plan") || "workplace";
@@ -1323,69 +1423,23 @@
       const rawUsers = parseInt(params.get("users") || String(rawNodes), 10) || rawNodes;
       const rawGw = parseInt(params.get("gw") || "0", 10) || 0;
 
-      parsedQuote = evaluateQuote({
+      baseSimCfg = {
         plan: rawPlan,
         billing: rawBilling,
-        nodes: rawNodes,
         support: optSet.has("ext-support"),
         identity: optSet.has("ext-identity-fleet"),
         shield: optSet.has("ext-shield-siem"),
         collab: optSet.has("ext-collab"),
-        collabUsers: rawUsers,
         egress: optSet.has("infra-egress"),
         gateways: rawGw || 1,
         extraGateways: rawPlan === "zerotrust" ? rawGw : 0,
         siSouverain: optSet.has("infra-si-souverain")
-      });
+      };
 
-      if (nodesField) nodesField.value = String(parsedQuote.nodes);
+      if (nodesField) nodesField.value = String(rawNodes);
+      if (usersField) usersField.value = String(rawUsers);
 
-      const billingLabel = parsedQuote.yearly
-        ? (isEn ? "Annual (-15%)" : "Annuelle (-15 %)")
-        : (isEn ? "Monthly" : "Mensuelle");
-
-      const optLabels = parsedQuote.activeOptCodes.map(function (code) {
-        const m = OPT_META[code];
-        if (!m) return code;
-        let lbl = isEn ? m.en : m.fr;
-        if (code === "ext-collab") lbl += " (" + parsedQuote.collabUsers + (isEn ? " users)" : " util.)");
-        if (code === "infra-egress") lbl += " (" + parsedQuote.totalGateways + (isEn ? " GW)" : " pass.)");
-        return lbl;
-      });
-
-      const estLabel = parsedQuote.plan === "perso"
-        ? fmtEur(0) + (isEn ? "/mo" : "/mois")
-        : (parsedQuote.nodes > 250 ? "~" : "") + fmtEur(parsedQuote.monthlyHT) + (isEn ? " excl. VAT / month" : " HT / mois") +
-          (parsedQuote.yearly ? " (" + fmtEur(parsedQuote.annualHT) + (isEn ? " excl. VAT / yr)" : " HT / an)") : "") +
-          (parsedQuote.optSiSouverain ? (isEn ? " + Sovereign IT (quote)" : " + SI Souverain (sur devis)") : "");
-
-      quoteSummaryText = isEn
-        ? [
-            "Simulated MVM Configuration (v0.16.7):",
-            "- Plan: " + parsedQuote.planLabel,
-            "- Endpoints: " + parsedQuote.nodes,
-            "- Billing: " + billingLabel,
-            "- Active modules/options: " + (optLabels.length ? optLabels.join(", ") : "Base mvm-core only"),
-            "- Estimated budget: " + estLabel
-          ].join("\n")
-        : [
-            "Configuration MVM simulée (v0.16.7) :",
-            "- Formule : " + parsedQuote.planLabel,
-            "- Nombre de postes : " + parsedQuote.nodes,
-            "- Facturation : " + billingLabel,
-            "- Options actives : " + (optLabels.length ? optLabels.join(", ") : "Socle mvm-core seul"),
-            "- Estimation : " + estLabel
-          ].join("\n");
-
-      if (bannerEl && bannerTitle && bannerDetails) {
-        bannerTitle.textContent = parsedQuote.planLabel + " · " + parsedQuote.nodes +
-          (isEn ? " endpoints · " : " postes · ") + estLabel;
-        bannerDetails.textContent = (isEn ? "Billing: " : "Facturation : ") + billingLabel + " · " +
-          (isEn ? "Options: " : "Options : ") + (optLabels.length ? optLabels.join(", ") : (isEn ? "Base mvm-core" : "Socle mvm-core"));
-        bannerEl.hidden = false;
-      }
-
-      if (parsedQuote.optSiSouverain || parsedQuote.nodes > 250) {
+      if (baseSimCfg.siSouverain || rawNodes > 250) {
         activeTopic = "quote";
       } else {
         activeTopic = "trial";
@@ -1394,7 +1448,7 @@
 
     const TOPIC_TITLES = {
       trial: isEn ? "14-day business trial" : "Essai professionnel 14 jours",
-      quote: isEn ? "Custom quote / Sovereign IT / > 250 endpoints" : "Devis sur mesure / Option SI Souverain / Flotte > 250 postes",
+      quote: isEn ? "Custom quote / Sovereign IT / > 250 machines" : "Devis sur mesure / Option SI Souverain / Flotte > 250 machines",
       tech: isEn ? "Technical & Security inquiry" : "Questions techniques & Sécurité"
     };
 
@@ -1409,12 +1463,82 @@
       const nameVal = nameInput && nameInput.value.trim() ? nameInput.value.trim() : "";
       const orgVal = orgInput && orgInput.value.trim() ? orgInput.value.trim() : "";
       const emailVal = emailInput && emailInput.value.trim() ? emailInput.value.trim() : "";
-      const nodesVal = nodesField && nodesField.value.trim() ? nodesField.value.trim() : "25";
+      const nodesNum = Math.max(1, parseInt(nodesField && nodesField.value ? nodesField.value : "25", 10) || 25);
+      const usersNum = Math.max(1, parseInt(usersField && usersField.value ? usersField.value : String(nodesNum), 10) || nodesNum);
       const notesVal = notesField && notesField.value.trim() ? notesField.value.trim() : "";
 
+      if (baseSimCfg) {
+        parsedQuote = evaluateQuote({
+          plan: baseSimCfg.plan,
+          billing: baseSimCfg.billing,
+          nodes: nodesNum,
+          users: usersNum,
+          collabUsers: usersNum,
+          support: baseSimCfg.support,
+          identity: baseSimCfg.identity,
+          shield: baseSimCfg.shield,
+          collab: baseSimCfg.collab,
+          egress: baseSimCfg.egress,
+          gateways: baseSimCfg.gateways,
+          extraGateways: baseSimCfg.extraGateways,
+          siSouverain: baseSimCfg.siSouverain
+        });
+
+        const billingLabel = parsedQuote.yearly
+          ? (isEn ? "Annual (-15%)" : "Annuelle (-15 %)")
+          : (isEn ? "Monthly" : "Mensuelle");
+
+        const optLabels = parsedQuote.activeOptCodes.map(function (code) {
+          const m = OPT_META[code];
+          if (!m) return code;
+          let lbl = isEn ? m.en : m.fr;
+          if (code === "ext-collab") lbl += " (" + parsedQuote.users + (isEn ? " users)" : " util.)");
+          if (code === "infra-egress") lbl += " (" + parsedQuote.totalGateways + (isEn ? " GW)" : " pass.)");
+          if (code === "infra-si-souverain") lbl += " (" + parsedQuote.users + (isEn ? " users)" : " util.)");
+          return lbl;
+        });
+
+        const estLabel = parsedQuote.plan === "perso"
+          ? fmtEur(0) + (isEn ? "/mo" : "/mois")
+          : (parsedQuote.nodes > 250 ? "~" : "") + fmtEur(parsedQuote.monthlyHT) + (isEn ? " excl. VAT / month" : " HT / mois") +
+            (parsedQuote.yearly ? " (" + fmtEur(parsedQuote.annualHT) + (isEn ? " excl. VAT / yr)" : " HT / an)") : "") +
+            (parsedQuote.optSiSouverain ? (isEn ? " + Sovereign IT (quote)" : " + SI Souverain (sur devis)") : "");
+
+        quoteSummaryText = isEn
+          ? [
+              "Simulated MVM Configuration (v0.16.7):",
+              "- Plan: " + parsedQuote.planLabel,
+              "- Number of machines: " + parsedQuote.nodes,
+              "- Number of users: " + parsedQuote.users,
+              "- Billing: " + billingLabel,
+              "- Active modules/options: " + (optLabels.length ? optLabels.join(", ") : "Base mvm-core only"),
+              "- Estimated budget: " + estLabel
+            ].join("\n")
+          : [
+              "Configuration MVM simulée (v0.16.7) :",
+              "- Formule : " + parsedQuote.planLabel,
+              "- Nombre de machines : " + parsedQuote.nodes,
+              "- Nombre d'utilisateurs : " + parsedQuote.users,
+              "- Facturation : " + billingLabel,
+              "- Options actives : " + (optLabels.length ? optLabels.join(", ") : "Socle mvm-core seul"),
+              "- Estimation : " + estLabel
+            ].join("\n");
+
+        if (bannerEl && bannerTitle && bannerDetails) {
+          const sizeTxt = parsedQuote.plan === "perso"
+            ? parsedQuote.nodes + (isEn ? " devices · " : " appareils · ")
+            : parsedQuote.nodes + " machines · " + parsedQuote.users + (isEn ? " users · " : " utilisateurs · ");
+          bannerTitle.textContent = parsedQuote.planLabel + " · " + sizeTxt + estLabel;
+          bannerDetails.textContent = (isEn ? "Billing: " : "Facturation : ") + billingLabel + " · " +
+            (isEn ? "Options: " : "Options : ") + (optLabels.length ? optLabels.join(", ") : (isEn ? "Base mvm-core" : "Socle mvm-core"));
+          bannerEl.hidden = false;
+        }
+      }
+
+      const fleetSummary = nodesNum + " machines · " + usersNum + (isEn ? " users" : " utilisateurs");
       const subject = "[MVM] " + topicTitle +
         (parsedQuote ? " — " + parsedQuote.planLabel : "") +
-        " (" + nodesVal + (isEn ? " endpoints)" : " postes)");
+        " (" + fleetSummary + ")";
 
       const bodyLines = [];
       bodyLines.push(isEn ? "Hello," : "Bonjour,");
@@ -1427,7 +1551,7 @@
         bodyLines.push("E-mail : " + emailVal);
       }
       if (!parsedQuote) {
-        bodyLines.push((isEn ? "Target fleet: " : "Parc cible : ") + nodesVal + (isEn ? " endpoints" : " postes"));
+        bodyLines.push((isEn ? "Target deployment: " : "Dimensionnement cible : ") + fleetSummary);
       }
       if (quoteSummaryText) {
         bodyLines.push("");
@@ -1456,7 +1580,7 @@
       });
     });
 
-    [nameInput, orgInput, emailInput, nodesField, notesField].forEach(function (inp) {
+    [nameInput, orgInput, emailInput, nodesField, usersField, notesField].forEach(function (inp) {
       if (inp) inp.addEventListener("input", refreshContactOutput);
     });
 
