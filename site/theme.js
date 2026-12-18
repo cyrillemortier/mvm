@@ -1,4 +1,4 @@
-/* MVM (Mortier VPN Mesh) v0.16.15 — Navigation, OS/CPU Auto-Detection Downloader, Pricing Calculator, Doc Helpers, Contact Quote Summary & Pulse Analytics */
+/* MVM (Mortier VPN Mesh) v0.16.16 — Navigation, OS/CPU Auto-Detection Downloader, Pricing Calculator, Doc Helpers, Contact Quote Summary & Pulse Analytics */
 (function () {
   "use strict";
 
@@ -420,6 +420,12 @@
     const usersRange = document.getElementById("calc-users-range");
     const usersInput = document.getElementById("calc-users-input");
     const usersHint = document.getElementById("calc-users-hint");
+    const gatewaysBlock = document.getElementById("calc-gateways-block");
+    const gatewaysTitle = document.getElementById("calc-gateways-title");
+    const gatewaysHint = document.getElementById("calc-gateways-hint");
+    const gatewaysRange = document.getElementById("calc-gateways-range");
+    const gatewaysInput = document.getElementById("calc-gateways-input");
+    const gatewaysUnit = document.getElementById("calc-gateways-unit");
     const collabWrap = document.getElementById("calc-collab-wrap");
     const collabInput = document.getElementById("calc-collab-users");
     const egressWrap = document.getElementById("calc-egress-wrap");
@@ -562,10 +568,10 @@
           : (isEn ? "Base plan & per-machine options" : "Socle & options facturées à la machine");
       }
 
+      // Strictly show Users selector ONLY when a per-user option (ext-collab or infra-si-souverain) is active
+      const showUsersSelector = !isPerso && (state.collab || state.siSouverain);
       if (usersBlock) {
-        usersBlock.hidden = isPerso;
-        const hasPerUserOption = !isPerso && (state.collab || state.siSouverain);
-        usersBlock.classList.toggle("is-active-billing", hasPerUserOption);
+        usersBlock.hidden = !showUsersSelector;
       }
       if (usersRange) {
         usersRange.value = String(state.users);
@@ -573,19 +579,56 @@
       if (usersInput) {
         usersInput.value = String(state.users);
       }
-      if (usersHint && !isPerso) {
-        if (state.collab) {
+      if (usersHint && showUsersSelector) {
+        if (state.collab && state.siSouverain) {
           usersHint.innerHTML = '<span class="badge badge-accent">' +
-            (isEn ? "Active billing: +€2.00 / user" : "Facturation active : +2,00 € HT / utilisateur") +
+            (isEn ? "+€2.00 / user + Sovereign IT" : "+2,00 € HT / util. + SI Souverain") +
             "</span>";
-        } else if (state.siSouverain) {
+        } else if (state.collab) {
           usersHint.innerHTML = '<span class="badge badge-accent">' +
-            (isEn ? "Active: Sovereign IT user sizing" : "Dimensionnement SI Souverain actif") +
+            (isEn ? "+€2.00 / user" : "+2,00 € HT / utilisateur") +
             "</span>";
         } else {
-          usersHint.textContent = isEn
-            ? "Quote sizing & per-user billed options"
-            : "Dimensionnement du devis & options à l'utilisateur";
+          usersHint.innerHTML = '<span class="badge badge-accent">' +
+            (isEn ? "Sovereign IT sizing" : "Dimensionnement SI Souverain") +
+            "</span>";
+        }
+      }
+
+      // Strictly show Gateways selector in Step 2 ONLY when Egress gateway option is toggled ON (Core / Workplace)
+      const showGatewaysSelector = !isPerso && !isZeroTrust && state.egress;
+      if (gatewaysBlock) {
+        gatewaysBlock.hidden = !showGatewaysSelector;
+      }
+      if (showGatewaysSelector) {
+        if (isZeroTrust) {
+          if (gatewaysTitle) gatewaysTitle.textContent = isEn ? "Extra Egress gateways (1 included)" : "Passerelles Egress supplémentaires (1 incluse)";
+          if (gatewaysHint) gatewaysHint.innerHTML = '<span class="badge badge-accent">' + (isEn ? "+€25 / extra gateway" : "+25 € HT / passerelle suppl.") + "</span>";
+          if (gatewaysRange) {
+            gatewaysRange.min = "0";
+            gatewaysRange.max = "20";
+            gatewaysRange.value = String(state.extraGateways);
+          }
+          if (gatewaysInput) {
+            gatewaysInput.min = "0";
+            gatewaysInput.max = "20";
+            gatewaysInput.value = String(state.extraGateways);
+          }
+          if (gatewaysUnit) gatewaysUnit.textContent = isEn ? "extra" : "suppl.";
+        } else {
+          if (gatewaysTitle) gatewaysTitle.textContent = isEn ? "Number of Egress gateways" : "Nombre de passerelles Egress";
+          if (gatewaysHint) gatewaysHint.innerHTML = '<span class="badge badge-accent">' + (isEn ? "+€25 / gateway" : "+25 € HT / passerelle") + "</span>";
+          if (gatewaysRange) {
+            gatewaysRange.min = "1";
+            gatewaysRange.max = "20";
+            gatewaysRange.value = String(state.gateways);
+          }
+          if (gatewaysInput) {
+            gatewaysInput.min = "1";
+            gatewaysInput.max = "20";
+            gatewaysInput.value = String(state.gateways);
+          }
+          if (gatewaysUnit) gatewaysUnit.textContent = isEn ? "gateways" : "passerelles";
         }
       }
 
@@ -619,17 +662,15 @@
         setSwitchUI("ext-shield-siem", state.shield, false, isEn ? "+€3.00 / endpoint" : "+3,00 € HT / poste", false);
       }
 
-      // 4. ext-collab
+      // 4. ext-collab (quantity selector shown cleanly in #calc-users-block ONLY when active)
       if (isPerso) {
         setSwitchUI("ext-collab", false, true, proOnly, true);
-        if (collabWrap) collabWrap.hidden = true;
       } else {
         setSwitchUI("ext-collab", state.collab, false, isEn ? "+€2.00 / user" : "+2,00 € HT / utilisateur", false);
-        if (collabWrap) collabWrap.hidden = !state.collab;
-        if (collabInput) collabInput.value = String(state.collabUsers);
       }
+      if (collabWrap) collabWrap.hidden = true;
 
-      // 5. infra-egress
+      // 5. infra-egress (quantity selector shown cleanly in #calc-gateways-block ONLY when active on Core/Workplace)
       if (isPerso) {
         setSwitchUI("ext-egress-placeholder", false, true, proOnly, true);
         setSwitchUI("infra-egress", false, true, proOnly, true);
@@ -646,13 +687,7 @@
         }
       } else {
         setSwitchUI("infra-egress", state.egress, false, isEn ? "+€25 / gateway" : "+25 € HT / passerelle", false);
-        if (egressWrap) egressWrap.hidden = !state.egress;
-        if (egressLabel) egressLabel.textContent = isEn ? "Gateways:" : "Passerelles :";
-        if (egressInput) {
-          egressInput.min = "1";
-          egressInput.max = "20";
-          egressInput.value = String(state.gateways);
-        }
+        if (egressWrap) egressWrap.hidden = true;
       }
 
       // 6. infra-si-souverain
@@ -678,7 +713,7 @@
         }
       }
 
-      // Render Summary Card
+      // Render Summary Card (show users or gateways ONLY when their respective option is active)
       if (sumPlan) sumPlan.textContent = quote.planLabel;
       if (sumNodes) {
         if (isPerso) {
@@ -686,11 +721,18 @@
             ? (quote.nodes > 1 ? " devices" : " device")
             : (quote.nodes > 1 ? " appareils" : " appareil"));
         } else {
-          const mTxt = quote.nodes + " " + (quote.nodes > 1 ? "machines" : "machine");
-          const uTxt = quote.users + " " + (isEn
-            ? (quote.users > 1 ? "users" : "user")
-            : (quote.users > 1 ? "utilisateurs" : "utilisateur"));
-          sumNodes.textContent = mTxt + " · " + uTxt;
+          const parts = [quote.nodes + " " + (quote.nodes > 1 ? "machines" : "machine")];
+          if (showUsersSelector) {
+            parts.push(quote.users + " " + (isEn
+              ? (quote.users > 1 ? "users" : "user")
+              : (quote.users > 1 ? "utilisateurs" : "utilisateur")));
+          }
+          if (quote.optEgress && quote.totalGateways > 0 && (!isZeroTrust || state.extraGateways > 0)) {
+            parts.push(quote.totalGateways + " " + (isEn
+              ? (quote.totalGateways > 1 ? "gateways" : "gateway")
+              : (quote.totalGateways > 1 ? "passerelles" : "passerelle")));
+          }
+          sumNodes.textContent = parts.join(" · ");
         }
       }
 
@@ -750,7 +792,7 @@
         params.set("plan", quote.plan);
         params.set("billing", quote.billing);
         params.set("nodes", String(quote.nodes));
-        if (!isPerso) {
+        if (showUsersSelector) {
           params.set("users", String(quote.users));
         }
         if (quote.activeOptCodes.length > 0) {
@@ -910,17 +952,35 @@
       });
     }
 
+    function applyGatewayValue(raw) {
+      if (!Number.isFinite(raw)) return;
+      if (state.plan === "zerotrust") {
+        state.extraGateways = Math.max(0, Math.min(20, raw));
+      } else {
+        state.gateways = Math.max(1, Math.min(20, raw));
+      }
+      renderCalculator();
+      scheduleSimPulse();
+    }
+
     if (egressInput) {
       egressInput.addEventListener("input", function () {
-        const raw = parseInt(egressInput.value, 10);
-        if (!Number.isFinite(raw)) return;
-        if (state.plan === "zerotrust") {
-          state.extraGateways = Math.max(0, Math.min(20, raw));
-        } else {
-          state.gateways = Math.max(1, Math.min(20, raw));
-        }
+        applyGatewayValue(parseInt(egressInput.value, 10));
+      });
+    }
+
+    if (gatewaysRange) {
+      gatewaysRange.addEventListener("input", function () {
+        applyGatewayValue(parseInt(gatewaysRange.value, 10));
+      });
+    }
+
+    if (gatewaysInput) {
+      gatewaysInput.addEventListener("input", function () {
+        applyGatewayValue(parseInt(gatewaysInput.value, 10));
+      });
+      gatewaysInput.addEventListener("blur", function () {
         renderCalculator();
-        scheduleSimPulse();
       });
     }
 
@@ -1399,7 +1459,12 @@
     const orgInput = document.getElementById("c-org");
     const emailInput = document.getElementById("c-email");
     const nodesField = document.getElementById("c-nodes");
+    const condDimsWrap = document.getElementById("c-conditional-dims");
+    const usersFieldWrap = document.getElementById("c-users-field");
     const usersField = document.getElementById("c-users");
+    const gwFieldWrap = document.getElementById("c-gw-field");
+    const gwFieldLabel = document.getElementById("c-gw-label");
+    const gwField = document.getElementById("c-gw");
     const notesField = document.getElementById("c-notes");
     const previewField = document.getElementById("c-preview");
     const mailtoLink = document.getElementById("c-mailto");
@@ -1421,7 +1486,7 @@
           .filter(Boolean)
       );
       const rawUsers = parseInt(params.get("users") || String(rawNodes), 10) || rawNodes;
-      const rawGw = parseInt(params.get("gw") || "0", 10) || 0;
+      const rawGw = parseInt(params.get("gw") || (rawPlan === "zerotrust" ? "0" : "1"), 10) || 0;
 
       baseSimCfg = {
         plan: rawPlan,
@@ -1431,13 +1496,27 @@
         shield: optSet.has("ext-shield-siem"),
         collab: optSet.has("ext-collab"),
         egress: optSet.has("infra-egress"),
-        gateways: rawGw || 1,
-        extraGateways: rawPlan === "zerotrust" ? rawGw : 0,
+        gateways: Math.max(1, rawGw || 1),
+        extraGateways: rawPlan === "zerotrust" ? Math.max(0, rawGw) : 0,
         siSouverain: optSet.has("infra-si-souverain")
       };
 
       if (nodesField) nodesField.value = String(rawNodes);
       if (usersField) usersField.value = String(rawUsers);
+      if (gwField) {
+        if (rawPlan === "zerotrust") {
+          gwField.min = "0";
+          gwField.value = String(baseSimCfg.extraGateways);
+          if (gwFieldLabel) {
+            gwFieldLabel.textContent = isEn
+              ? "Extra Egress gateways (1 included)"
+              : "Passerelles Egress supplémentaires (1 incluse)";
+          }
+        } else {
+          gwField.min = "1";
+          gwField.value = String(baseSimCfg.gateways);
+        }
+      }
 
       if (baseSimCfg.siSouverain || rawNodes > 250) {
         activeTopic = "quote";
@@ -1459,12 +1538,25 @@
         btn.setAttribute("aria-pressed", on ? "true" : "false");
       });
 
+      // Strictly show Users or Gateways fields ONLY when the corresponding option is active
+      const hasUserOpt = baseSimCfg
+        ? (baseSimCfg.plan !== "perso" && (baseSimCfg.collab || baseSimCfg.siSouverain))
+        : false;
+      const hasGwOpt = baseSimCfg
+        ? (baseSimCfg.plan !== "perso" && (baseSimCfg.plan === "zerotrust" ? baseSimCfg.extraGateways > 0 || params.has("gw") : baseSimCfg.egress))
+        : false;
+
+      if (usersFieldWrap) usersFieldWrap.hidden = !hasUserOpt;
+      if (gwFieldWrap) gwFieldWrap.hidden = !hasGwOpt;
+      if (condDimsWrap) condDimsWrap.hidden = !(hasUserOpt || hasGwOpt);
+
       const topicTitle = TOPIC_TITLES[activeTopic] || TOPIC_TITLES.trial;
       const nameVal = nameInput && nameInput.value.trim() ? nameInput.value.trim() : "";
       const orgVal = orgInput && orgInput.value.trim() ? orgInput.value.trim() : "";
       const emailVal = emailInput && emailInput.value.trim() ? emailInput.value.trim() : "";
       const nodesNum = Math.max(1, parseInt(nodesField && nodesField.value ? nodesField.value : "25", 10) || 25);
       const usersNum = Math.max(1, parseInt(usersField && usersField.value ? usersField.value : String(nodesNum), 10) || nodesNum);
+      const gwNum = Math.max(0, parseInt(gwField && gwField.value ? gwField.value : "1", 10) || 0);
       const notesVal = notesField && notesField.value.trim() ? notesField.value.trim() : "";
 
       if (baseSimCfg) {
@@ -1479,8 +1571,8 @@
           shield: baseSimCfg.shield,
           collab: baseSimCfg.collab,
           egress: baseSimCfg.egress,
-          gateways: baseSimCfg.gateways,
-          extraGateways: baseSimCfg.extraGateways,
+          gateways: hasGwOpt ? Math.max(1, gwNum) : baseSimCfg.gateways,
+          extraGateways: baseSimCfg.plan === "zerotrust" ? (hasGwOpt ? gwNum : baseSimCfg.extraGateways) : 0,
           siSouverain: baseSimCfg.siSouverain
         });
 
@@ -1504,38 +1596,54 @@
             (parsedQuote.yearly ? " (" + fmtEur(parsedQuote.annualHT) + (isEn ? " excl. VAT / yr)" : " HT / an)") : "") +
             (parsedQuote.optSiSouverain ? (isEn ? " + Sovereign IT (quote)" : " + SI Souverain (sur devis)") : "");
 
-        quoteSummaryText = isEn
+        const summaryLines = isEn
           ? [
               "Simulated MVM Configuration (v0.16.7):",
               "- Plan: " + parsedQuote.planLabel,
-              "- Number of machines: " + parsedQuote.nodes,
-              "- Number of users: " + parsedQuote.users,
-              "- Billing: " + billingLabel,
-              "- Active modules/options: " + (optLabels.length ? optLabels.join(", ") : "Base mvm-core only"),
-              "- Estimated budget: " + estLabel
-            ].join("\n")
+              "- Number of machines: " + parsedQuote.nodes
+            ]
           : [
               "Configuration MVM simulée (v0.16.7) :",
               "- Formule : " + parsedQuote.planLabel,
-              "- Nombre de machines : " + parsedQuote.nodes,
-              "- Nombre d'utilisateurs : " + parsedQuote.users,
-              "- Facturation : " + billingLabel,
-              "- Options actives : " + (optLabels.length ? optLabels.join(", ") : "Socle mvm-core seul"),
-              "- Estimation : " + estLabel
-            ].join("\n");
+              "- Nombre de machines : " + parsedQuote.nodes
+            ];
+        if (hasUserOpt) {
+          summaryLines.push((isEn ? "- Number of users: " : "- Nombre d'utilisateurs : ") + parsedQuote.users);
+        }
+        if (hasGwOpt) {
+          summaryLines.push((isEn ? "- Egress gateways: " : "- Passerelles Egress : ") + parsedQuote.totalGateways);
+        }
+        summaryLines.push((isEn ? "- Billing: " : "- Facturation : ") + billingLabel);
+        summaryLines.push(
+          (isEn ? "- Active modules/options: " : "- Options actives : ") +
+          (optLabels.length ? optLabels.join(", ") : (isEn ? "Base mvm-core only" : "Socle mvm-core seul"))
+        );
+        summaryLines.push((isEn ? "- Estimated budget: " : "- Estimation : ") + estLabel);
+        quoteSummaryText = summaryLines.join("\n");
 
         if (bannerEl && bannerTitle && bannerDetails) {
-          const sizeTxt = parsedQuote.plan === "perso"
-            ? parsedQuote.nodes + (isEn ? " devices · " : " appareils · ")
-            : parsedQuote.nodes + " machines · " + parsedQuote.users + (isEn ? " users · " : " utilisateurs · ");
-          bannerTitle.textContent = parsedQuote.planLabel + " · " + sizeTxt + estLabel;
+          const sizeParts = [
+            parsedQuote.plan === "perso"
+              ? parsedQuote.nodes + (isEn ? " devices" : " appareils")
+              : parsedQuote.nodes + " machines"
+          ];
+          if (hasUserOpt) {
+            sizeParts.push(parsedQuote.users + (isEn ? " users" : " utilisateurs"));
+          }
+          if (hasGwOpt) {
+            sizeParts.push(parsedQuote.totalGateways + (isEn ? " GW" : " passerelle(s)"));
+          }
+          bannerTitle.textContent = parsedQuote.planLabel + " · " + sizeParts.join(" · ") + " · " + estLabel;
           bannerDetails.textContent = (isEn ? "Billing: " : "Facturation : ") + billingLabel + " · " +
             (isEn ? "Options: " : "Options : ") + (optLabels.length ? optLabels.join(", ") : (isEn ? "Base mvm-core" : "Socle mvm-core"));
           bannerEl.hidden = false;
         }
       }
 
-      const fleetSummary = nodesNum + " machines · " + usersNum + (isEn ? " users" : " utilisateurs");
+      const subjectParts = [nodesNum + " machines"];
+      if (hasUserOpt) subjectParts.push(usersNum + (isEn ? " users" : " utilisateurs"));
+      if (hasGwOpt && parsedQuote) subjectParts.push(parsedQuote.totalGateways + (isEn ? " GW" : " pass."));
+      const fleetSummary = subjectParts.join(" · ");
       const subject = "[MVM] " + topicTitle +
         (parsedQuote ? " — " + parsedQuote.planLabel : "") +
         " (" + fleetSummary + ")";
@@ -1551,7 +1659,7 @@
         bodyLines.push("E-mail : " + emailVal);
       }
       if (!parsedQuote) {
-        bodyLines.push((isEn ? "Target deployment: " : "Dimensionnement cible : ") + fleetSummary);
+        bodyLines.push((isEn ? "Target fleet: " : "Parc cible : ") + nodesNum + " machines");
       }
       if (quoteSummaryText) {
         bodyLines.push("");
@@ -1580,7 +1688,7 @@
       });
     });
 
-    [nameInput, orgInput, emailInput, nodesField, usersField, notesField].forEach(function (inp) {
+    [nameInput, orgInput, emailInput, nodesField, usersField, gwField, notesField].forEach(function (inp) {
       if (inp) inp.addEventListener("input", refreshContactOutput);
     });
 

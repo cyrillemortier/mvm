@@ -19,7 +19,7 @@
   <meta property="og:image" content="https://vpn.mortier.live/og-logo.png" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/theme.css?v=0.16.15" />
+  <link rel="stylesheet" href="/theme.css?v=0.16.16" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -435,7 +435,7 @@
 
             <div>
               <div class="calc-vol-row">
-                <span class="calc-block-label" style="margin-bottom:0">2. Billing cycle, machines &amp; users</span>
+                <span class="calc-block-label" style="margin-bottom:0">2. Billing cycle &amp; sizing</span>
                 <div class="seg-group-2" role="group" aria-label="Billing cycle">
                   <button class="seg-btn active" type="button" data-calc-billing="monthly" aria-pressed="true">Monthly billing</button>
                   <button class="seg-btn" type="button" data-calc-billing="yearly" aria-pressed="false">Annual billing (-15%)</button>
@@ -455,15 +455,27 @@
                   </div>
                 </div>
 
-                <div class="dim-box" id="calc-users-block">
+                <div class="dim-box is-active-billing" id="calc-users-block" hidden>
                   <div class="dim-head">
-                    <label class="dim-title" for="calc-users-input">Number of solution users</label>
-                    <span class="dim-meta" id="calc-users-hint">Quote sizing &amp; per-user billed options</span>
+                    <label class="dim-title" for="calc-users-input">Number of users</label>
+                    <span class="dim-meta" id="calc-users-hint">Per-user option active</span>
                   </div>
                   <div class="slider-row">
                     <input class="range-input" id="calc-users-range" type="range" min="1" max="500" value="25" aria-label="User count slider" />
                     <input class="num-input" id="calc-users-input" type="number" min="1" max="500" value="25" aria-label="Exact user count" />
                     <span class="dim-unit">users</span>
+                  </div>
+                </div>
+
+                <div class="dim-box is-active-billing" id="calc-gateways-block" hidden>
+                  <div class="dim-head">
+                    <label class="dim-title" id="calc-gateways-title" for="calc-gateways-input">Number of Egress gateways</label>
+                    <span class="dim-meta" id="calc-gateways-hint"><span class="badge badge-accent">+€25 / gateway</span></span>
+                  </div>
+                  <div class="slider-row">
+                    <input class="range-input" id="calc-gateways-range" type="range" min="1" max="20" value="1" aria-label="Egress gateway count slider" />
+                    <input class="num-input" id="calc-gateways-input" type="number" min="1" max="20" value="1" aria-label="Exact Egress gateway count" />
+                    <span class="dim-unit" id="calc-gateways-unit">gateways</span>
                   </div>
                 </div>
               </div>
@@ -595,7 +607,7 @@
           <aside class="calc-summary" aria-live="polite">
             <div class="calc-sum-head">
               <span class="calc-sum-plan" id="calc-sum-plan">MVM Workplace</span>
-              <span class="calc-sum-nodes" id="calc-sum-nodes">25 machines · 25 users</span>
+              <span class="calc-sum-nodes" id="calc-sum-nodes">25 machines</span>
             </div>
 
             <div class="calc-lines" id="calc-lines">
@@ -639,6 +651,6 @@
     </div>
   </footer>
 
-  <script src="/theme.js?v=0.16.15"></script>
+  <script src="/theme.js?v=0.16.16"></script>
 </body>
 </html>

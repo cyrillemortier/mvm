@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://vpn.mortier.live/contact" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/theme.css?v=0.16.15" />
+  <link rel="stylesheet" href="/theme.css?v=0.16.16" />
 </head>
 <body>
   <header class="nav">
@@ -96,18 +96,24 @@
               <input id="c-org" type="text" placeholder="Entreprise SAS" />
             </div>
           </div>
-          <div class="field">
-            <label for="c-email">E-mail professionnel</label>
-            <input id="c-email" type="email" placeholder="prenom.nom@organisation.fr" />
-          </div>
           <div class="form-grid">
+            <div class="field">
+              <label for="c-email">E-mail professionnel</label>
+              <input id="c-email" type="email" placeholder="prenom.nom@organisation.fr" />
+            </div>
             <div class="field">
               <label for="c-nodes">Nombre de machines / postes</label>
               <input id="c-nodes" type="number" min="1" max="10000" value="25" />
             </div>
-            <div class="field">
-              <label for="c-users">Nombre d'utilisateurs de la solution</label>
+          </div>
+          <div class="form-grid" id="c-conditional-dims" hidden>
+            <div class="field" id="c-users-field" hidden>
+              <label for="c-users">Nombre d'utilisateurs</label>
               <input id="c-users" type="number" min="1" max="10000" value="25" />
+            </div>
+            <div class="field" id="c-gw-field" hidden>
+              <label id="c-gw-label" for="c-gw">Nombre de passerelles Egress</label>
+              <input id="c-gw" type="number" min="0" max="100" value="1" />
             </div>
           </div>
           <div class="field">
@@ -165,6 +171,6 @@
     </div>
   </footer>
 
-  <script src="/theme.js?v=0.16.15"></script>
+  <script src="/theme.js?v=0.16.16"></script>
 </body>
 </html>

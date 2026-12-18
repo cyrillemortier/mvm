@@ -50,6 +50,10 @@ html {
   overflow-x: clip;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background-color: var(--bg);
@@ -1622,7 +1626,11 @@ footer.site-footer {
     size: A4;
     margin: 14mm;
   }
-  body {
+  [hidden] {
+  display: none !important;
+}
+
+body {
     background-color: #ffffff !important;
     color: #0f172a !important;
     font-size: 11pt;
