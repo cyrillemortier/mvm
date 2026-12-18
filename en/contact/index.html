@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://vpn.mortier.live/en/contact" />
   <link rel="icon" type="image/svg+xml" href="/mvm/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="/mvm/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/mvm/theme.css?v=0.16.15" />
+  <link rel="stylesheet" href="/mvm/theme.css?v=0.16.16" />
 </head>
 <body>
   <header class="nav">
@@ -96,18 +96,24 @@
               <input id="c-org" type="text" placeholder="Acme Corp" />
             </div>
           </div>
-          <div class="field">
-            <label for="c-email">Work email</label>
-            <input id="c-email" type="email" placeholder="jane.doe@company.eu" />
-          </div>
           <div class="form-grid">
+            <div class="field">
+              <label for="c-email">Work email</label>
+              <input id="c-email" type="email" placeholder="jane.doe@company.eu" />
+            </div>
             <div class="field">
               <label for="c-nodes">Number of machines / endpoints</label>
               <input id="c-nodes" type="number" min="1" max="10000" value="25" />
             </div>
-            <div class="field">
-              <label for="c-users">Number of solution users</label>
+          </div>
+          <div class="form-grid" id="c-conditional-dims" hidden>
+            <div class="field" id="c-users-field" hidden>
+              <label for="c-users">Number of users</label>
               <input id="c-users" type="number" min="1" max="10000" value="25" />
+            </div>
+            <div class="field" id="c-gw-field" hidden>
+              <label id="c-gw-label" for="c-gw">Number of Egress gateways</label>
+              <input id="c-gw" type="number" min="0" max="100" value="1" />
             </div>
           </div>
           <div class="field">
@@ -165,6 +171,6 @@
     </div>
   </footer>
 
-  <script src="/mvm/theme.js?v=0.16.15"></script>
+  <script src="/mvm/theme.js?v=0.16.16"></script>
 </body>
 </html>
