@@ -132,11 +132,15 @@ impl RecvBatch {
             h.msg_iov = &mut self.iovs[i];
             h.msg_iovlen = 1;
             h.msg_control = &mut self.ctrl[i] as *mut _ as *mut _;
-            h.msg_controllen = std::mem::size_of::<Ctrl>() as _;
+            #[allow(clippy::unnecessary_cast)]
+            {
+                h.msg_controllen = std::mem::size_of::<Ctrl>() as _;
+            }
             h.msg_flags = 0;
             self.msgs[i].msg_len = 0;
         }
         // SAFETY: les pointeurs des mmsghdr visent des tampons possédés par `self`, valides pour l'appel.
+        #[allow(clippy::unnecessary_cast)]
         let r = unsafe {
             libc::recvmmsg(fd, self.msgs.as_mut_ptr(), self.n as u32, libc::MSG_DONTWAIT as _, std::ptr::null_mut())
         };
@@ -278,8 +282,12 @@ impl SendBatch {
             if j - i > 1 {
                 self.ctrl[r] = [0; 4];
                 h.msg_control = &mut self.ctrl[r] as *mut _ as *mut _;
-                h.msg_controllen = unsafe { libc::CMSG_SPACE(2) } as _;
+                #[allow(clippy::unnecessary_cast)]
+                {
+                    h.msg_controllen = unsafe { libc::CMSG_SPACE(2) } as _;
+                }
                 // SAFETY: le tampon de contrôle fait 32 octets >= CMSG_SPACE(2).
+                #[allow(clippy::unnecessary_cast)]
                 unsafe {
                     let c = libc::CMSG_FIRSTHDR(h);
                     (*c).cmsg_level = SOL_UDP;
