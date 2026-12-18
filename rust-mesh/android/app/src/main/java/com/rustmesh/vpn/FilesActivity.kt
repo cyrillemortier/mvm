@@ -12,10 +12,12 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.view.Gravity
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
@@ -79,11 +81,21 @@ class FilesActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), statusBarHeight() + dp(12), dp(16), dp(24))
         }
-        root.addView(TextView(this).apply {
+        val titleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        titleRow.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_mvm_logo)
+            contentDescription = "MVM"
+            layoutParams = LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(10) }
+        })
+        titleRow.addView(TextView(this).apply {
             text = "Fichiers"
             textSize = 22f
             setTypeface(typeface, Typeface.BOLD)
         })
+        root.addView(titleRow)
         root.addView(TextView(this).apply {
             text = "Appareils du mesh qui partagent un dossier. Les échanges restent dans le mesh (chiffrés), jamais sur Internet."
             textSize = 12f

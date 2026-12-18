@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0
+configuration:
+  invite_token:
+    name: Jeton ou lien d'invitation MVM
+    description: >-
+      Jeton « rminv1.… » ou lien d'enrôlement « https://…/j/<code>#ak=<empreinte> »
+      généré par « mesh invite ». Utilisé uniquement lors du premier démarrage
+      tant que l'instance Home Assistant n'est pas encore enrôlée.
+  node_name:
+    name: Nom du nœud dans le mesh
+    description: >-
+      Identifiant lisible de cette instance Home Assistant dans la topologie MVM
+      et le résolveur DNS interne (ex. « homeassistant »).
+  listen_port:
+    name: Port d'écoute UDP WireGuard
+    description: >-
+      Port UDP local utilisé pour la traversée NAT directe P2P (défaut : 51820,
+      aucun port entrant à ouvrir sur votre box Internet).
+  use_shared_dns:
+    name: Utiliser les DNS partagés du mesh
+    description: >-
+      Résout automatiquement les domaines privés annoncés par les pairs du mesh
+      disposant du rôle « dns » (split-DNS à chaud).
+  mesh_dns:
+    name: Activer le résolveur DNS interne du mesh
+    description: >-
+      Active la résolution des noms de pairs « <nom>.<mesh>.mesh » via le
+      résolveur embarqué du moteur MVM.
+  exit_node:
+    name: Nœud de sortie Internet (Exit Node)
+    description: >-
+      Routage du trafic sortant : « off » (accès direct normal), « auto »
+      (élection automatique de la sortie la plus rapide), ou nom exact d'un pair
+      offrant le rôle « exit ».
+  telemetry_interval_secs:
+    name: Intervalle de télémétrie IPC (secondes)
+    description: >-
+      Fréquence d'interrogation du socket local « /run/rust-mesh/meshd.sock »
+      pour mettre à jour les capteurs Home Assistant (5 à 3600 secondes).
+  log_level:
+    name: Niveau de journalisation
+    description: >-
+      Verbosité des journaux du démon « mesh » (RUST_LOG) et du pont
+      télémétrique Home Assistant.

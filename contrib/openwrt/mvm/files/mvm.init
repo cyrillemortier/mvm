@@ -1,0 +1,180 @@
+#!/bin/sh /etc/rc.common
+# SPDX-License-Identifier: Apache-2.0
+# Service procd OpenWrt pour MVM (rust-mesh)
+
+START=95
+STOP=10
+USE_PROCD=1
+
+PROG="${MVM_BIN:-/usr/bin/mesh}"
+
+MVM_SEEDS=""
+MVM_DNS_SHARE=""
+
+append_seed() {
+	local val="$1"
+	val="$(printf '%s' "$val" | tr -d ' \t\r\n')"
+	[ -n "$val" ] || return 0
+	if [ -z "$MVM_SEEDS" ]; then
+		MVM_SEEDS="$val"
+	else
+		MVM_SEEDS="${MVM_SEEDS},${val}"
+	fi
+}
+
+append_dns_share() {
+	local val="$1"
+	val="$(printf '%s' "$val" | tr -d ' \t\r\n')"
+	[ -n "$val" ] || return 0
+	if [ -z "$MVM_DNS_SHARE" ]; then
+		MVM_DNS_SHARE="$val"
+	else
+		MVM_DNS_SHARE="${MVM_DNS_SHARE};${val}"
+	fi
+}
+
+has_enrolled_state() {
+	local dir="$1"
+	local f
+	[ -f "$dir/node.toml" ] && return 0
+	[ -f "$dir/cert.toml" ] && return 0
+	for f in "$dir"/meshes/*/node.toml "$dir"/meshes/*/cert.toml; do
+		[ -f "$f" ] && return 0
+	done
+	return 1
+}
+
+apply_runtime_options() {
+	local socket="$1"
+	local state_dir="$2"
+	local mesh_dns="$3"
+	local use_shared_dns="$4"
+	local exit_node="$5"
+	local tries=0
+	local max_tries="${MVM_POST_START_TRIES:-20}"
+	local sleep_sec="${MVM_POST_START_SLEEP:-1}"
+
+	while [ "$tries" -lt "$max_tries" ]; do
+		if [ -S "$socket" ] && MESH_SOCKET="$socket" MESH_STATE_DIR="$state_dir" "$PROG" status --json >/dev/null 2>&1; then
+			break
+		fi
+		tries=$((tries + 1))
+		sleep "$sleep_sec"
+	done
+
+	if ! MESH_SOCKET="$socket" MESH_STATE_DIR="$state_dir" "$PROG" status --json >/dev/null 2>&1; then
+		logger -t mvm -p daemon.warn "Socket IPC $socket indisponible après démarrage : options à chaud différées"
+		return 1
+	fi
+
+	if [ "$mesh_dns" = "1" ]; then
+		MESH_SOCKET="$socket" MESH_STATE_DIR="$state_dir" "$PROG" dns on >/dev/null 2>&1 || true
+	else
+		MESH_SOCKET="$socket" MESH_STATE_DIR="$state_dir" "$PROG" dns off >/dev/null 2>&1 || true
+	fi
+
+	if [ "$use_shared_dns" = "1" ]; then
+		MESH_SOCKET="$socket" MESH_STATE_DIR="$state_dir" "$PROG" dns shared on >/dev/null 2>&1 || true
+	else
+		MESH_SOCKET="$socket" MESH_STATE_DIR="$state_dir" "$PROG" dns shared off >/dev/null 2>&1 || true
+	fi
+
+	case "$exit_node" in
+		""|off|none|0|false)
+			MESH_SOCKET="$socket" MESH_STATE_DIR="$state_dir" "$PROG" exit off >/dev/null 2>&1 || true
+			;;
+		*)
+			MESH_SOCKET="$socket" MESH_STATE_DIR="$state_dir" "$PROG" exit use "$exit_node" >/dev/null 2>&1 || true
+			;;
+	esac
+
+	return 0
+}
+
+start_service() {
+	local enabled state_dir socket node_name listen_port invite
+	local auto_up mesh_dns use_shared_dns exit_node log_level
+	local auto_up_bool sock_dir
+
+	[ -x "$PROG" ] || {
+		logger -t mvm -p daemon.err "Binaire $PROG introuvable"
+		return 1
+	}
+
+	MVM_SEEDS=""
+	MVM_DNS_SHARE=""
+
+	config_load mvm
+
+	config_get_bool enabled main enabled 0
+	if [ "$enabled" -ne 1 ]; then
+		return 0
+	fi
+
+	config_get state_dir main state_dir '/etc/mvm'
+	config_get socket main socket '/run/rust-mesh/meshd.sock'
+	config_get node_name main node_name ''
+	config_get listen_port main listen_port '51820'
+	config_get invite main invite ''
+	config_get_bool auto_up main auto_up 1
+	config_get_bool mesh_dns main mesh_dns 1
+	config_get_bool use_shared_dns main use_shared_dns 1
+	config_get exit_node main exit_node 'off'
+	config_get log_level main log_level 'info'
+
+	config_list_foreach main seed append_seed
+	config_list_foreach main dns_share append_dns_share
+
+	mkdir -p "$state_dir"
+	chmod 0700 "$state_dir"
+
+	sock_dir="$(dirname "$socket")"
+	mkdir -p "$sock_dir"
+
+	if [ "$auto_up" -eq 1 ]; then
+		auto_up_bool="true"
+	else
+		auto_up_bool="false"
+	fi
+
+	procd_open_instance mvm
+	procd_set_param command "$PROG" daemon
+	procd_set_param env \
+		MESH_STATE_DIR="$state_dir" \
+		MESH_SOCKET="$socket" \
+		MESH_LISTEN_PORT="$listen_port" \
+		MESH_AUTO_UP="$auto_up_bool" \
+		RUST_LOG="$log_level"
+
+	if [ -n "$node_name" ]; then
+		procd_append_param env MESH_NODE_NAME="$node_name"
+	fi
+
+	if [ -n "$MVM_SEEDS" ]; then
+		procd_append_param env MESH_SEEDS="$MVM_SEEDS"
+	fi
+
+	if [ -n "$MVM_DNS_SHARE" ]; then
+		procd_append_param env MESH_DNS_SHARE="$MVM_DNS_SHARE"
+	fi
+
+	if [ -n "$invite" ] && ! has_enrolled_state "$state_dir"; then
+		procd_append_param env MESH_INVITE="$invite"
+	fi
+
+	procd_set_param respawn 3600 5 5
+	procd_set_param stdout 1
+	procd_set_param stderr 1
+	procd_set_param file /etc/config/mvm
+	procd_close_instance
+
+	apply_runtime_options "$socket" "$state_dir" "$mesh_dns" "$use_shared_dns" "$exit_node" >/dev/null 2>&1 &
+}
+
+reload_service() {
+	start
+}
+
+service_triggers() {
+	procd_add_reload_trigger "mvm"
+}

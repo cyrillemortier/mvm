@@ -1,0 +1,25 @@
+{
+	"admin/vpn": {
+		"title": "VPN",
+		"order": 45,
+		"action": {
+			"type": "firstchild"
+		}
+	},
+	"admin/vpn/mvm": {
+		"title": "MVM Mesh",
+		"order": 50,
+		"action": {
+			"type": "view",
+			"path": "mvm/config"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mvm"
+			],
+			"uci": {
+				"mvm": true
+			}
+		}
+	}
+}

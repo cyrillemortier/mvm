@@ -1,0 +1,20 @@
+{
+	"luci-app-mvm": {
+		"description": "Grant UCI mvm configuration and read-only IPC status access for MVM",
+		"read": {
+			"ubus": {
+				"luci.mvm": [
+					"status"
+				]
+			},
+			"uci": [
+				"mvm"
+			]
+		},
+		"write": {
+			"uci": [
+				"mvm"
+			]
+		}
+	}
+}

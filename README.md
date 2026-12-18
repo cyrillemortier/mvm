@@ -1,4 +1,4 @@
-# MVM — Mortier VPN Mesh (`rust-mesh`)
+# <img src="rust-mesh/assets/icon.svg" alt="Logo MVM" width="34" height="34" valign="middle" /> MVM — Mortier VPN Mesh (`rust-mesh`)
 
 **Réseau privé maillé post-quantique, administration des postes et sécurité Zero-Trust en un seul agent Rust (~8,2 Mio RAM).**
 

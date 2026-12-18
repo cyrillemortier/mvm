@@ -1,0 +1,82 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Plugin rpcd en lecture seule pour LuCI (ubus object: luci.mvm)
+# Interroge uniquement `mesh status --json` via le socket IPC ; zéro accès aux clés privées /etc/mvm/.
+
+json_escape() {
+	printf '%s' "$1" | tr '\r\n\t' '   ' | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+}
+
+read_uci_config() {
+	MVM_ENABLED="0"
+	MVM_SOCKET="${MESH_SOCKET:-/run/rust-mesh/meshd.sock}"
+
+	if [ -r "${MVM_FUNCTIONS_SH:-/lib/functions.sh}" ]; then
+		. "${MVM_FUNCTIONS_SH:-/lib/functions.sh}"
+		config_load mvm
+		config_get_bool MVM_ENABLED main enabled 0
+		config_get MVM_SOCKET main socket "$MVM_SOCKET"
+	elif command -v uci >/dev/null 2>&1; then
+		MVM_ENABLED="$(uci -q get mvm.main.enabled 2>/dev/null || printf '0')"
+		MVM_SOCKET="$(uci -q get mvm.main.socket 2>/dev/null || printf '%s' "$MVM_SOCKET")"
+	fi
+
+	case "$MVM_ENABLED" in
+		1|true|yes|on) MVM_ENABLED_JSON="true" ;;
+		*) MVM_ENABLED_JSON="false" ;;
+	esac
+}
+
+case "$1" in
+	list)
+		printf '{"status":{}}\n'
+		;;
+	call)
+		case "$2" in
+			status)
+				# Consommer l'entrée JSON éventuelle transmise par rpcd
+				read -r _input 2>/dev/null || true
+
+				read_uci_config
+				MVM_BIN="${MVM_BIN:-/usr/bin/mesh}"
+				ESC_SOCK="$(json_escape "$MVM_SOCKET")"
+
+				if [ ! -x "$MVM_BIN" ]; then
+					printf '{"ok":false,"daemon_running":false,"enabled":%s,"socket":"%s","error":"mesh binary not found at %s"}\n' \
+						"$MVM_ENABLED_JSON" "$ESC_SOCK" "$(json_escape "$MVM_BIN")"
+					exit 0
+				fi
+
+				OUT="$(MESH_SOCKET="$MVM_SOCKET" "$MVM_BIN" status --json 2>&1)"
+				RC=$?
+
+				if [ "$RC" -ne 0 ] || [ -z "$OUT" ]; then
+					ERR_MSG="$(json_escape "${OUT:-daemon not running}")"
+					printf '{"ok":false,"daemon_running":false,"enabled":%s,"socket":"%s","error":"%s"}\n' \
+						"$MVM_ENABLED_JSON" "$ESC_SOCK" "$ERR_MSG"
+					exit 0
+				fi
+
+				TRIMMED="$(printf '%s' "$OUT" | sed -e 's/^[[:space:]]*//')"
+				case "$TRIMMED" in
+					\{*|\[*)
+						printf '{"ok":true,"daemon_running":true,"enabled":%s,"socket":"%s","data":%s}\n' \
+							"$MVM_ENABLED_JSON" "$ESC_SOCK" "$OUT"
+						;;
+					*)
+						printf '{"ok":false,"daemon_running":false,"enabled":%s,"socket":"%s","error":"unexpected output from mesh status"}\n' \
+							"$MVM_ENABLED_JSON" "$ESC_SOCK"
+						;;
+				esac
+				;;
+			*)
+				printf '{"ok":false,"error":"unsupported method"}\n'
+				;;
+		esac
+		;;
+	*)
+		printf '{"ok":false,"error":"usage: luci.mvm list|call status"}\n'
+		;;
+esac
+
+exit 0

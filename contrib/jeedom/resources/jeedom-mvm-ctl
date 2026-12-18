@@ -1,0 +1,203 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Cyrille Mortier
+#
+# Wrapper root auditable pour le plugin Jeedom MVM (rust-mesh).
+# Exécuté exclusivement via sudoers (/etc/sudoers.d/jeedom-mvm) par www-data.
+# Aucune évaluation shell (zéro eval / sh -c), liste blanche stricte de sous-commandes
+# et validation par expressions régulières ancrées de tous les arguments.
+
+set -euo pipefail
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export LC_ALL=C
+
+readonly MESH_BIN="/usr/local/bin/mesh"
+readonly SERVICE_NAME="rust-mesh.service"
+
+die_usage() {
+  echo "Erreur de validation : $1" >&2
+  exit 2
+}
+
+require_mesh_bin() {
+  if [[ ! -x "$MESH_BIN" ]]; then
+    echo "Binaire introuvable ou non exécutable : $MESH_BIN" >&2
+    exit 127
+  fi
+}
+
+# Rejette immédiatement les chaînes vides, espaces, caractères de contrôle et métacaractères shell.
+reject_unsafe_chars() {
+  local val="$1"
+  if [[ -z "$val" ]]; then
+    return 1
+  fi
+  if [[ "$val" == *$'\n'* || "$val" == *$'\r'* || "$val" == *$'\t'* || "$val" == *' '* ]]; then
+    return 1
+  fi
+  if [[ "$val" == *';'* || "$val" == *'|'* || "$val" == *'$'* || "$val" == *'`'* || \
+        "$val" == *'('* || "$val" == *')'* || "$val" == *'<'* || "$val" == *'>'* || \
+        "$val" == *"'"* || "$val" == *'"'* || "$val" == *'\'* || "$val" == *'*'* || \
+        "$val" == *'!'* || "$val" == *'{'* || "$val" == *'}'* || "$val" == *'['* || "$val" == *']'* ]]; then
+    return 1
+  fi
+  return 0
+}
+
+validate_invite() {
+  local val="$1"
+  reject_unsafe_chars "$val" || return 1
+  local re_token='^(rminv1|rmadmit1)\.[A-Za-z0-9._=-]{8,4096}$'
+  local re_url='^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?/[A-Za-z0-9._:/?#=%&-]{1,2048}$'
+  if [[ "$val" =~ $re_token ]] || [[ "$val" =~ $re_url ]]; then
+    return 0
+  fi
+  return 1
+}
+
+validate_node_name() {
+  local val="$1"
+  reject_unsafe_chars "$val" || return 1
+  local re_name='^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$'
+  [[ "$val" =~ $re_name ]]
+}
+
+validate_exit_target() {
+  local val="$1"
+  reject_unsafe_chars "$val" || return 1
+  local re_target='^[A-Za-z0-9][A-Za-z0-9._,@-]{0,127}$'
+  [[ "$val" =~ $re_target ]]
+}
+
+validate_on_off() {
+  local val="$1"
+  reject_unsafe_chars "$val" || return 1
+  [[ "$val" == "on" || "$val" == "off" ]]
+}
+
+ensure_service_started() {
+  if command -v systemctl >/dev/null 2>&1; then
+    if ! systemctl is-active --quiet "$SERVICE_NAME"; then
+      systemctl start "$SERVICE_NAME"
+    fi
+  fi
+}
+
+if [[ $# -lt 1 ]]; then
+  die_usage "sous-commande requise (status-json|up|down|join|exit-use|exit-off|dns-shared|service-state|service-start|service-stop)"
+fi
+
+subcmd="$1"
+shift
+
+case "$subcmd" in
+  status-json)
+    [[ $# -eq 0 ]] || die_usage "status-json n'accepte aucun argument"
+    require_mesh_bin
+    exec "$MESH_BIN" status --json
+    ;;
+
+  up)
+    [[ $# -eq 0 ]] || die_usage "up n'accepte aucun argument"
+    require_mesh_bin
+    ensure_service_started
+    exec "$MESH_BIN" up
+    ;;
+
+  down)
+    [[ $# -eq 0 ]] || die_usage "down n'accepte aucun argument"
+    require_mesh_bin
+    exec "$MESH_BIN" down
+    ;;
+
+  join)
+    [[ $# -ge 1 && $# -le 2 ]] || die_usage "join attend <invite_token_ou_url> [node_name]"
+    invite="$1"
+    validate_invite "$invite" || die_usage "format de jeton ou d'URL d'invitation invalide"
+    node_name="${2:-}"
+    if [[ -n "$node_name" ]]; then
+      validate_node_name "$node_name" || die_usage "format de nom de nœud invalide"
+    fi
+    require_mesh_bin
+    ensure_service_started
+    if [[ -n "$node_name" ]]; then
+      exec "$MESH_BIN" join --name "$node_name" -- "$invite"
+    else
+      exec "$MESH_BIN" join -- "$invite"
+    fi
+    ;;
+
+  exit-use)
+    [[ $# -eq 1 ]] || die_usage "exit-use attend exactement un argument <cible>"
+    target="$1"
+    validate_exit_target "$target" || die_usage "cible de nœud de sortie invalide"
+    require_mesh_bin
+    exec "$MESH_BIN" exit use "$target"
+    ;;
+
+  exit-off)
+    [[ $# -eq 0 ]] || die_usage "exit-off n'accepte aucun argument"
+    require_mesh_bin
+    exec "$MESH_BIN" exit off
+    ;;
+
+  dns-shared)
+    [[ $# -eq 1 ]] || die_usage "dns-shared attend 'on' ou 'off'"
+    state="$1"
+    validate_on_off "$state" || die_usage "valeur dns-shared invalide (attendu : on ou off)"
+    require_mesh_bin
+    exec "$MESH_BIN" dns shared "$state"
+    ;;
+
+  service-state)
+    [[ $# -eq 0 ]] || die_usage "service-state n'accepte aucun argument"
+    if command -v systemctl >/dev/null 2>&1; then
+      state="$(systemctl is-active "$SERVICE_NAME" 2>/dev/null || true)"
+      echo "${state:-inactive}"
+    else
+      echo "unknown"
+    fi
+    ;;
+
+  service-start)
+    [[ $# -eq 0 ]] || die_usage "service-start n'accepte aucun argument"
+    exec systemctl start "$SERVICE_NAME"
+    ;;
+
+  service-stop)
+    [[ $# -eq 0 ]] || die_usage "service-stop n'accepte aucun argument"
+    exec systemctl stop "$SERVICE_NAME"
+    ;;
+
+  validate)
+    [[ $# -ge 2 ]] || die_usage "validate attend <join|exit-use|dns-shared> <args...>"
+    kind="$1"
+    shift
+    case "$kind" in
+      join)
+        [[ $# -ge 1 && $# -le 2 ]] || die_usage "validate join attend <invite> [node_name]"
+        validate_invite "$1" || die_usage "format de jeton ou d'URL d'invitation invalide"
+        if [[ -n "${2:-}" ]]; then
+          validate_node_name "$2" || die_usage "format de nom de nœud invalide"
+        fi
+        ;;
+      exit-use)
+        [[ $# -eq 1 ]] || die_usage "validate exit-use attend <cible>"
+        validate_exit_target "$1" || die_usage "cible de nœud de sortie invalide"
+        ;;
+      dns-shared)
+        [[ $# -eq 1 ]] || die_usage "validate dns-shared attend 'on' ou 'off'"
+        validate_on_off "$1" || die_usage "valeur dns-shared invalide"
+        ;;
+      *)
+        die_usage "cible validate inconnue : $kind"
+        ;;
+    esac
+    exit 0
+    ;;
+
+  *)
+    die_usage "sous-commande non autorisée : $subcmd"
+    ;;
+esac

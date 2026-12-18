@@ -16,9 +16,10 @@
   <meta property="og:title" content="MVM — Private mesh network, endpoint management, and Zero-Trust security" />
   <meta property="og:description" content="One lightweight agent (~8.2 MiB RAM) connecting workstations, servers, and mobile devices with zero inbound ports. Three clear business plans and live-activable modules." />
   <meta property="og:url" content="https://vpn.mortier.live/en/" />
-  <meta property="og:image" content="https://vpn.mortier.live/icon.svg" />
+  <meta property="og:image" content="https://vpn.mortier.live/og-logo.png" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <link rel="stylesheet" href="/theme.css?v=0.16.13" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/theme.css?v=0.16.15" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -416,7 +417,7 @@
       <div class="container" data-mvm-calculator>
         <div class="section-header">
           <h2>Pricing calculator</h2>
-          <p class="section-subtitle">Select a starting plan, adjust your endpoint count, and toggle only the options you need.</p>
+          <p class="section-subtitle">Select a starting plan, set the number of machines and users in your deployment, and toggle only the options you need.</p>
         </div>
 
         <div class="calc-grid">
@@ -434,16 +435,37 @@
 
             <div>
               <div class="calc-vol-row">
-                <span class="calc-block-label" style="margin-bottom:0">2. Billing cycle &amp; endpoint volume</span>
+                <span class="calc-block-label" style="margin-bottom:0">2. Billing cycle, machines &amp; users</span>
                 <div class="seg-group-2" role="group" aria-label="Billing cycle">
                   <button class="seg-btn active" type="button" data-calc-billing="monthly" aria-pressed="true">Monthly billing</button>
                   <button class="seg-btn" type="button" data-calc-billing="yearly" aria-pressed="false">Annual billing (-15%)</button>
                 </div>
               </div>
-              <div class="slider-row">
-                <input class="range-input" id="calc-nodes-range" type="range" min="1" max="500" value="25" aria-label="Endpoint count slider" />
-                <input class="num-input" id="calc-nodes-input" type="number" min="1" max="500" value="25" aria-label="Exact endpoint count" />
-                <span class="mono" style="font-size:0.82rem;color:var(--text-tertiary)">endpoints</span>
+
+              <div class="dim-stack">
+                <div class="dim-box" id="calc-nodes-block">
+                  <div class="dim-head">
+                    <label class="dim-title" for="calc-nodes-input">Number of machines (workstations, servers, mobile)</label>
+                    <span class="dim-meta" id="calc-nodes-hint">Base plan &amp; per-machine options</span>
+                  </div>
+                  <div class="slider-row">
+                    <input class="range-input" id="calc-nodes-range" type="range" min="1" max="500" value="25" aria-label="Machine count slider" />
+                    <input class="num-input" id="calc-nodes-input" type="number" min="1" max="500" value="25" aria-label="Exact machine count" />
+                    <span class="dim-unit" id="calc-nodes-unit">machines</span>
+                  </div>
+                </div>
+
+                <div class="dim-box" id="calc-users-block">
+                  <div class="dim-head">
+                    <label class="dim-title" for="calc-users-input">Number of solution users</label>
+                    <span class="dim-meta" id="calc-users-hint">Quote sizing &amp; per-user billed options</span>
+                  </div>
+                  <div class="slider-row">
+                    <input class="range-input" id="calc-users-range" type="range" min="1" max="500" value="25" aria-label="User count slider" />
+                    <input class="num-input" id="calc-users-input" type="number" min="1" max="500" value="25" aria-label="Exact user count" />
+                    <span class="dim-unit">users</span>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -573,7 +595,7 @@
           <aside class="calc-summary" aria-live="polite">
             <div class="calc-sum-head">
               <span class="calc-sum-plan" id="calc-sum-plan">MVM Workplace</span>
-              <span class="calc-sum-nodes" id="calc-sum-nodes">25 endpoints</span>
+              <span class="calc-sum-nodes" id="calc-sum-nodes">25 machines · 25 users</span>
             </div>
 
             <div class="calc-lines" id="calc-lines">
@@ -617,6 +639,6 @@
     </div>
   </footer>
 
-  <script src="/theme.js?v=0.16.13"></script>
+  <script src="/theme.js?v=0.16.15"></script>
 </body>
 </html>

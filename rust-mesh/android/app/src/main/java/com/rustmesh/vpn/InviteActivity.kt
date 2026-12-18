@@ -13,6 +13,7 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -108,12 +109,22 @@ class InviteActivity : Activity() {
             setBackgroundColor(Color.WHITE)
             setPadding(dp(16), dp(24), dp(16), dp(16))
         }
-        root.addView(TextView(this).apply {
+        val titleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        titleRow.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_mvm_logo)
+            contentDescription = "MVM"
+            layoutParams = LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(10) }
+        })
+        titleRow.addView(TextView(this).apply {
             text = "Inviter un appareil"
             textSize = 22f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.BLACK)
         })
+        root.addView(titleRow)
         info = TextView(this).apply {
             text = "Création du code d'invitation…"
             textSize = 14f

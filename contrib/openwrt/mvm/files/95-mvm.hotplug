@@ -1,0 +1,82 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Hotplug OpenWrt (/etc/hotplug.d/iface/95-mvm)
+# Bascule rapide WAN (Fibre <-> secours 4G/5G LTE) sans redémarrer le démon ni altérer l'identité.
+
+[ "$ACTION" = "ifup" ] || exit 0
+
+case "$INTERFACE" in
+	wan|wan6|wwan|wan_*|wwan*|lte*|modem*)
+		;;
+	*)
+		exit 0
+		;;
+esac
+
+MVM_BIN="${MVM_BIN:-/usr/bin/mesh}"
+[ -x "$MVM_BIN" ] || exit 0
+
+MVM_ENABLED="0"
+MVM_AUTO_UP="1"
+MVM_SOCKET="/run/rust-mesh/meshd.sock"
+MVM_STATE_DIR="/etc/mvm"
+
+if [ -r "${MVM_FUNCTIONS_SH:-/lib/functions.sh}" ]; then
+	. "${MVM_FUNCTIONS_SH:-/lib/functions.sh}"
+	config_load mvm
+	config_get_bool MVM_ENABLED main enabled 0
+	config_get_bool MVM_AUTO_UP main auto_up 1
+	config_get MVM_SOCKET main socket '/run/rust-mesh/meshd.sock'
+	config_get MVM_STATE_DIR main state_dir '/etc/mvm'
+elif command -v uci >/dev/null 2>&1; then
+	MVM_ENABLED="$(uci -q get mvm.main.enabled || printf '0')"
+	MVM_AUTO_UP="$(uci -q get mvm.main.auto_up || printf '1')"
+	MVM_SOCKET="$(uci -q get mvm.main.socket || printf '/run/rust-mesh/meshd.sock')"
+	MVM_STATE_DIR="$(uci -q get mvm.main.state_dir || printf '/etc/mvm')"
+fi
+
+[ "$MVM_ENABLED" = "1" ] || exit 0
+[ "$MVM_AUTO_UP" = "1" ] || exit 0
+[ -S "$MVM_SOCKET" ] || exit 0
+
+# Anti-rebond (wan + wan6 montent souvent simultanément en dual-stack)
+STAMP_FILE="${MVM_HOTPLUG_STAMP:-/var/run/mvm-hotplug.stamp}"
+NOW="$(date +%s 2>/dev/null || printf '0')"
+if [ -f "$STAMP_FILE" ] && [ "$NOW" -gt 0 ]; then
+	LAST="$(cat "$STAMP_FILE" 2>/dev/null || printf '0')"
+	case "$LAST" in
+		''|*[!0-9]*) LAST=0 ;;
+	esac
+	if [ $((NOW - LAST)) -lt 3 ]; then
+		exit 0
+	fi
+fi
+mkdir -p "$(dirname "$STAMP_FILE")" 2>/dev/null || true
+printf '%s\n' "$NOW" > "$STAMP_FILE" 2>/dev/null || true
+
+mvm_rebind_wan() {
+	local status_json
+	status_json="$(MESH_SOCKET="$MVM_SOCKET" MESH_STATE_DIR="$MVM_STATE_DIR" "$MVM_BIN" status --json 2>/dev/null)" || return 0
+
+	logger -t mvm-hotplug "Interface amont active (${INTERFACE}${DEVICE:+/$DEVICE}) : rafraîchissement des endpoints MVM"
+
+	case "$status_json" in
+		*'"state"'*'"running"'*)
+			MESH_SOCKET="$MVM_SOCKET" MESH_STATE_DIR="$MVM_STATE_DIR" "$MVM_BIN" down >/dev/null 2>&1 || true
+			MESH_SOCKET="$MVM_SOCKET" MESH_STATE_DIR="$MVM_STATE_DIR" "$MVM_BIN" up >/dev/null 2>&1 || true
+			;;
+		*'"state"'*'"stopped"'*|*'"state"'*'"error"'*)
+			MESH_SOCKET="$MVM_SOCKET" MESH_STATE_DIR="$MVM_STATE_DIR" "$MVM_BIN" up >/dev/null 2>&1 || true
+			;;
+		*)
+			;;
+	esac
+}
+
+if [ "${MVM_HOTPLUG_SYNC:-0}" = "1" ]; then
+	mvm_rebind_wan
+else
+	mvm_rebind_wan >/dev/null 2>&1 &
+fi
+
+exit 0

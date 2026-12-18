@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0
+configuration:
+  invite_token:
+    name: MVM Invitation Token or Link
+    description: >-
+      One-time token "rminv1.…" or enrollment URL "https://…/j/<code>#ak=<fingerprint>"
+      generated with "mesh invite". Only consumed on initial startup before the
+      node is enrolled.
+  node_name:
+    name: Mesh Node Name
+    description: >-
+      Human-readable hostname for this Home Assistant instance inside the MVM
+      topology and internal mesh DNS (e.g. "homeassistant").
+  listen_port:
+    name: WireGuard UDP Listen Port
+    description: >-
+      Local UDP port used for direct P2P hole-punching (default: 51820; no
+      inbound port forwarding required on your home router).
+  use_shared_dns:
+    name: Use Shared Mesh DNS
+    description: >-
+      Automatically resolve private split-DNS domains advertised by authorized
+      "dns" peers across the mesh.
+  mesh_dns:
+    name: Enable Internal Mesh DNS
+    description: >-
+      Enable resolution of "<peer>.<mesh>.mesh" hostnames through MVM's built-in
+      resolver.
+  exit_node:
+    name: Internet Exit Node
+    description: >-
+      Outbound default route selection: "off" (normal direct traffic), "auto"
+      (automatic lowest-RTT exit election), or the exact name of an "exit" peer.
+  telemetry_interval_secs:
+    name: IPC Telemetry Poll Interval (seconds)
+    description: >-
+      Polling interval on "/run/rust-mesh/meshd.sock" to publish connectivity
+      and peer presence sensors to Home Assistant Core (5 to 3600 seconds).
+  log_level:
+    name: Log Level
+    description: >-
+      Logging verbosity for both the "mesh" daemon (RUST_LOG) and the Home
+      Assistant telemetry bridge.

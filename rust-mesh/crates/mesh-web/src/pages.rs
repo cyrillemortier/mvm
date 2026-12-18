@@ -16,7 +16,7 @@ button{cursor:pointer;background:var(--ac);color:#fff;border-color:var(--ac)}but
 "#;
 
 /// Favicon SVG compact inline (identique à `rust-mesh/assets/icon.svg`, encodé URL).
-const FAVICON_DATA_URI: &str = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4L56 13V31C56 46 45.5 55.5 32 60C18.5 55.5 8 46 8 31V13Z' fill='%232563eb'/%3E%3Cg stroke='%23e0f2fe' stroke-width='2.6' stroke-linecap='round'%3E%3Cline x1='32' y1='19' x2='20' y2='39'/%3E%3Cline x1='32' y1='19' x2='44' y2='39'/%3E%3Cline x1='20' y1='39' x2='44' y2='39'/%3E%3Cline x1='32' y1='19' x2='32' y2='32'/%3E%3Cline x1='20' y1='39' x2='32' y2='32'/%3E%3Cline x1='44' y1='39' x2='32' y2='32'/%3E%3C/g%3E%3Ccircle cx='32' cy='19' r='4.2' fill='%23fff'/%3E%3Ccircle cx='20' cy='39' r='4.2' fill='%23fff'/%3E%3Ccircle cx='44' cy='39' r='4.2' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%2334d399' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E";
+const FAVICON_DATA_URI: &str = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4L56 13V31C56 46 45.5 55.5 32 60C18.5 55.5 8 46 8 31V13Z' fill='url(%23g)'/%3E%3Cpath d='M32 7.2L53 15.1V31C53 44.1 43.8 52.6 32 56.7C20.2 52.6 11 44.1 11 31V15.1Z' fill='none' stroke='%2393c5fd' stroke-opacity='.45' stroke-width='1.5'/%3E%3Cg stroke='%23e0f2fe' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='32' y1='19' x2='20' y2='39'/%3E%3Cline x1='32' y1='19' x2='44' y2='39'/%3E%3Cline x1='20' y1='39' x2='44' y2='39'/%3E%3Cline x1='32' y1='19' x2='32' y2='32'/%3E%3Cline x1='20' y1='39' x2='32' y2='32'/%3E%3Cline x1='44' y1='39' x2='32' y2='32'/%3E%3C/g%3E%3Ccircle cx='32' cy='19' r='4.2' fill='%23fff'/%3E%3Ccircle cx='20' cy='39' r='4.2' fill='%23fff'/%3E%3Ccircle cx='44' cy='39' r='4.2' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%2334d399' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E";
 
 fn escape_html(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
@@ -43,8 +43,8 @@ fn page(title: &str, body: &str) -> String {
 
 pub fn status_page() -> String {
     page(
-        "Statut du nœud",
-        r##"<h1 id="t">Statut du nœud</h1><p class="mut" id="sub">chargement…</p>
+        "Statut du nœud — MVM",
+        r##"<div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="flex-shrink:0"><defs><linearGradient id="mvm-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><path d="M32 4L56 13V31C56 46 45.5 55.5 32 60C18.5 55.5 8 46 8 31V13Z" fill="url(#mvm-bg)"/><path d="M32 7.2L53 15.1V31C53 44.1 43.8 52.6 32 56.7C20.2 52.6 11 44.1 11 31V15.1Z" fill="none" stroke="#93c5fd" stroke-opacity=".45" stroke-width="1.5"/><g stroke="#e0f2fe" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="19" x2="20" y2="39"/><line x1="32" y1="19" x2="44" y2="39"/><line x1="20" y1="39" x2="44" y2="39"/><line x1="32" y1="19" x2="32" y2="32"/><line x1="20" y1="39" x2="32" y2="32"/><line x1="44" y1="39" x2="32" y2="32"/></g><circle cx="32" cy="19" r="4.2" fill="#fff"/><circle cx="20" cy="39" r="4.2" fill="#fff"/><circle cx="44" cy="39" r="4.2" fill="#fff"/><circle cx="32" cy="32" r="4.5" fill="#34d399" stroke="#fff" stroke-width="1.8"/></svg><h1 id="t">Statut du nœud</h1></div><p class="mut" id="sub">chargement…</p>
 <div class="card"><h2>Carte</h2><svg id="map" viewBox="0 0 600 340" width="100%" role="img" aria-label="Carte du mesh"></svg><div id="rel" style="margin-top:8px"></div><p class="mut" style="margin:4px 0 0">Cliquez un nœud pour voir ses liens. Trait fin : lien annoncé par un autre nœud.</p></div>
 <div class="card" id="exc" style="display:none"><h2>Sorties Internet</h2><table><thead><tr><th></th><th>Nom</th><th>IP mesh</th><th>État</th><th>Chemin</th><th>RTT</th><th>Handshake</th><th>DNS</th></tr></thead><tbody id="exits"></tbody></table><p class="mut" id="exs" style="margin:6px 0 0"></p></div>
 <div class="card" id="dsc" style="display:none"><h2>DNS partagés</h2><table><thead><tr><th>Domaine</th><th>Nœud</th><th>Serveurs</th><th>Utilisation</th></tr></thead><tbody id="dsh"></tbody></table><p class="mut" id="dss" style="margin:6px 0 0"></p></div>
@@ -137,9 +137,9 @@ qr();list();setInterval(list,30000);
 /// Page d'atterrissage de `/j/<code>` : identique quel que soit le code (aucune fuite d'information).
 pub fn landing() -> String {
     page(
-        "Rejoindre le mesh",
-        r##"<h1>Rejoindre le mesh</h1>
-<div class="card"><p><a id="open" href="#"><button>Ouvrir dans l'app rust-mesh</button></a></p>
+        "Rejoindre le mesh — MVM",
+        r##"<div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" style="flex-shrink:0"><defs><linearGradient id="mvm-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><path d="M32 4L56 13V31C56 46 45.5 55.5 32 60C18.5 55.5 8 46 8 31V13Z" fill="url(#mvm-bg)"/><path d="M32 7.2L53 15.1V31C53 44.1 43.8 52.6 32 56.7C20.2 52.6 11 44.1 11 31V15.1Z" fill="none" stroke="#93c5fd" stroke-opacity=".45" stroke-width="1.5"/><g stroke="#e0f2fe" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="19" x2="20" y2="39"/><line x1="32" y1="19" x2="44" y2="39"/><line x1="20" y1="39" x2="44" y2="39"/><line x1="32" y1="19" x2="32" y2="32"/><line x1="20" y1="39" x2="32" y2="32"/><line x1="44" y1="39" x2="32" y2="32"/></g><circle cx="32" cy="19" r="4.2" fill="#fff"/><circle cx="20" cy="39" r="4.2" fill="#fff"/><circle cx="44" cy="39" r="4.2" fill="#fff"/><circle cx="32" cy="32" r="4.5" fill="#34d399" stroke="#fff" stroke-width="1.8"/></svg><h1>Rejoindre le mesh</h1></div>
+<div class="card"><p><a id="open" href="#"><button>Ouvrir dans l'app MVM</button></a></p>
 <p class="mut">Si l'application est installée, ce lien l'ouvre directement (Android). Sinon :</p>
 <ul><li>Téléchargez l'application : <a href="https://vpn.mortier.live/#telecharger">téléchargements MVM</a></li>
 <li>Sur un poste, exécutez : <code id="cmd">mesh join &lt;lien&gt;</code></li></ul></div>
@@ -219,7 +219,7 @@ td .sec{padding:3px 8px}
 </style>
 <header class="ts-topbar">
   <div class="ts-brand">
-    <svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path d="M32 4L56 13V31C56 46 45.5 55.5 32 60C18.5 55.5 8 46 8 31V13Z" fill="#2563eb"/><g stroke="#e0f2fe" stroke-width="2.6" stroke-linecap="round"><line x1="32" y1="19" x2="20" y2="39"/><line x1="32" y1="19" x2="44" y2="39"/><line x1="20" y1="39" x2="44" y2="39"/><line x1="32" y1="19" x2="32" y2="32"/><line x1="20" y1="39" x2="32" y2="32"/><line x1="44" y1="39" x2="32" y2="32"/></g><circle cx="32" cy="19" r="4.2" fill="#fff"/><circle cx="20" cy="39" r="4.2" fill="#fff"/><circle cx="44" cy="39" r="4.2" fill="#fff"/><circle cx="32" cy="32" r="4.5" fill="#34d399" stroke="#fff" stroke-width="1.8"/></svg>
+    <svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><defs><linearGradient id="mvm-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><path d="M32 4L56 13V31C56 46 45.5 55.5 32 60C18.5 55.5 8 46 8 31V13Z" fill="url(#mvm-bg)"/><path d="M32 7.2L53 15.1V31C53 44.1 43.8 52.6 32 56.7C20.2 52.6 11 44.1 11 31V15.1Z" fill="none" stroke="#93c5fd" stroke-opacity=".45" stroke-width="1.5"/><g stroke="#e0f2fe" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="19" x2="20" y2="39"/><line x1="32" y1="19" x2="44" y2="39"/><line x1="20" y1="39" x2="44" y2="39"/><line x1="32" y1="19" x2="32" y2="32"/><line x1="20" y1="39" x2="32" y2="32"/><line x1="44" y1="39" x2="32" y2="32"/></g><circle cx="32" cy="19" r="4.2" fill="#fff"/><circle cx="20" cy="39" r="4.2" fill="#fff"/><circle cx="44" cy="39" r="4.2" fill="#fff"/><circle cx="32" cy="32" r="4.5" fill="#34d399" stroke="#fff" stroke-width="1.8"/></svg>
     <span id="t">homelab</span>
     <span class="badge neutral" id="rep-pill" style="font-weight:500">chargement…</span>
   </div>

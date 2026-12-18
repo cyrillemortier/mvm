@@ -1,0 +1,92 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Initialisation UCI idempotente OpenWrt fw4 (nftables) pour MVM (/etc/uci-defaults/99-mvm-fw4)
+# - Crée l'interface réseau logique 'mvm0' rattachée au TUN 'mesh0' (proto 'none')
+# - Crée la zone pare-feu dédiée Zero-Trust 'mvm' (input REJECT, output ACCEPT, forward REJECT)
+# - Prépare une règle de forwarding contrôlé 'lan -> mvm' désactivée par défaut (activable par l'admin)
+
+UCI_BIN="${UCI_BIN:-uci}"
+command -v "$UCI_BIN" >/dev/null 2>&1 || exit 0
+
+NET_CHANGED=0
+FW_CHANGED=0
+
+# 1. Interface logique network.mvm0 -> device 'mesh0'
+if ! "$UCI_BIN" -q get network.mvm0 >/dev/null 2>&1; then
+	"$UCI_BIN" -q set network.mvm0='interface'
+	"$UCI_BIN" -q set network.mvm0.proto='none'
+	"$UCI_BIN" -q set network.mvm0.device='mesh0'
+	NET_CHANGED=1
+else
+	if [ "$("$UCI_BIN" -q get network.mvm0.proto || true)" != "none" ]; then
+		"$UCI_BIN" -q set network.mvm0.proto='none'
+		NET_CHANGED=1
+	fi
+	if [ "$("$UCI_BIN" -q get network.mvm0.device || true)" != "mesh0" ]; then
+		"$UCI_BIN" -q set network.mvm0.device='mesh0'
+		NET_CHANGED=1
+	fi
+fi
+
+# 2. Zone pare-feu fw4 dédiée 'mvm' (Zero-Trust : refus entrant et transit par défaut)
+has_mvm_zone() {
+	if [ "$("$UCI_BIN" -q get firewall.mvm_zone 2>/dev/null || true)" = "zone" ]; then
+		return 0
+	fi
+	"$UCI_BIN" -q show firewall 2>/dev/null | grep -Eq "^firewall\.[^.]+\.name='?mvm'?$"
+}
+
+if ! has_mvm_zone; then
+	"$UCI_BIN" -q set firewall.mvm_zone='zone'
+	"$UCI_BIN" -q set firewall.mvm_zone.name='mvm'
+	"$UCI_BIN" -q set firewall.mvm_zone.input='REJECT'
+	"$UCI_BIN" -q set firewall.mvm_zone.output='ACCEPT'
+	"$UCI_BIN" -q set firewall.mvm_zone.forward='REJECT'
+	"$UCI_BIN" -q set firewall.mvm_zone.masq='0'
+	"$UCI_BIN" -q set firewall.mvm_zone.mtu_fix='1'
+	"$UCI_BIN" -q add_list firewall.mvm_zone.network='mvm0'
+	FW_CHANGED=1
+fi
+
+# 3. Forwarding contrôlé lan -> mvm (désactivé par défaut ; activable via LuCI ou UCI)
+has_lan_mvm_forwarding() {
+	if [ "$("$UCI_BIN" -q get firewall.mvm_lan_fwd 2>/dev/null || true)" = "forwarding" ]; then
+		return 0
+	fi
+	local sec src dest
+	for sec in $("$UCI_BIN" -q show firewall 2>/dev/null | sed -n "s/^firewall\.\([^.=]*\)=forwarding$/\1/p"); do
+		src="$("$UCI_BIN" -q get "firewall.${sec}.src" 2>/dev/null || true)"
+		dest="$("$UCI_BIN" -q get "firewall.${sec}.dest" 2>/dev/null || true)"
+		if [ "$src" = "lan" ] && [ "$dest" = "mvm" ]; then
+			return 0
+		fi
+	done
+	return 1
+}
+
+if ! has_lan_mvm_forwarding; then
+	"$UCI_BIN" -q set firewall.mvm_lan_fwd='forwarding'
+	"$UCI_BIN" -q set firewall.mvm_lan_fwd.src='lan'
+	"$UCI_BIN" -q set firewall.mvm_lan_fwd.dest='mvm'
+	"$UCI_BIN" -q set firewall.mvm_lan_fwd.enabled='0'
+	FW_CHANGED=1
+fi
+
+if [ "$NET_CHANGED" -eq 1 ]; then
+	"$UCI_BIN" -q commit network
+fi
+
+if [ "$FW_CHANGED" -eq 1 ]; then
+	"$UCI_BIN" -q commit firewall
+fi
+
+if [ "${MVM_SKIP_RELOAD:-0}" != "1" ]; then
+	if [ "$NET_CHANGED" -eq 1 ] && [ -x /etc/init.d/network ]; then
+		/etc/init.d/network reload >/dev/null 2>&1 || true
+	fi
+	if [ "$FW_CHANGED" -eq 1 ] && [ -x /etc/init.d/firewall ]; then
+		/etc/init.d/firewall reload >/dev/null 2>&1 || true
+	fi
+fi
+
+exit 0

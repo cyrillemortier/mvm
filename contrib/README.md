@@ -25,14 +25,14 @@ printf '{"cmd":"status"}\n' | socat - UNIX-CONNECT:/run/rust-mesh/meshd.sock
 
 ---
 
-## Cibles communautaires prioritaires
+## Intégrations communautaires livrées & qualifiées (`v0.16.7`)
 
-| Répertoire | Plateforme cible | Usage principal | Licence |
-| :--- | :--- | :--- | :--- |
-| [`home-assistant/`](home-assistant/README.md) | **Home Assistant OS / Supervised** | Add-on exposant les capteurs de présence/RTT des pairs et un sélecteur *Exit Node* natif | `Apache-2.0` |
-| [`jeedom/`](jeedom/README.md) | **Jeedom (Debian / Box Smart & Luna)** | Plugin démon d'accès distant 4G/CGNAT sans ouverture de port entrant ni DNS dynamique | `Apache-2.0` |
-| [`mikrotik-routeros/`](mikrotik-routeros/README.md) | **MikroTik RouterOS v7 (`container.npk`)** | Conteneur OCI ARM64/ARM `< 10 Mo` utilisant `/dev/net/tun` pour raccorder un LAN distant | `Apache-2.0` |
-| [`openwrt/`](openwrt/README.md) | **OpenWrt 23.05+ (`procd` / UCI)** | Paquet `.ipk` / `.apk` léger (`musl`) avec service `procd` et configuration `/etc/config/mvm` | `Apache-2.0` |
+| Répertoire | Plateforme cible | Livrables inclus | Suite de tests | Licence |
+| :--- | :--- | :--- | :--- | :--- |
+| [`home-assistant/`](home-assistant/README.md) | **Home Assistant OS / Supervised (`amd64`, `aarch64`)** | `repository.yaml`, Add-on `mvm-mesh/` (`config.yaml`, `Dockerfile`, `run-mvm.sh`, pont REST/IPC `mvm_ha_bridge.py`, icônes MVM officielles, traductions FR/EN) | `python3 -m unittest discover -s contrib/home-assistant/tests` (**10/10**) | `Apache-2.0` |
+| [`mikrotik-routeros/`](mikrotik-routeros/README.md) | **MikroTik RouterOS v7.6+ (`container.npk`, `arm64` / `amd64`)** | `Dockerfile` Alpine `< 12 Mo`, `entrypoint-routeros.sh` (`mknod /dev/net/tun`, routage pur ou NAT sélectif `nftables`), sonde Netwatch `mvm-healthcheck.sh`, `mvm-setup.rsc` & `mvm-teardown.rsc`, builder `.tar` | `bash contrib/mikrotik-routeros/tests/test_routeros_scripts.sh` (**38/38**) | `Apache-2.0` |
+| [`jeedom/`](jeedom/README.md) | **Jeedom v4.4+ (Debian 11/12/13, Box Luna / Smart / Atlas / Pi)** | `plugin_info/` (`info.json`, `install.php`, `mvm_icon.png`), wrapper durci `jeedom-mvm-ctl` + `sudoers.d`, démon PHP/IPC `mvm.class.php` & interface `desktop/` | `python3 contrib/jeedom/tests/test_jeedom_plugin.py` (**8/8**) | `Apache-2.0` |
+| [`openwrt/`](openwrt/README.md) | **OpenWrt 23.05 / 24.10+ (`procd`, `UCI`, `fw4` & `LuCI` JS)** | Feed `mvm/` (`Makefile`, `mvm.init`, `mvm.config`, hotplug WAN/4G `95-mvm`, zone Zero-Trust `99-mvm-fw4`), `luci-app-mvm/` (100 % JS client-side + ACL `rpcd` + logo MVM) & installateur SSH direct | `bash contrib/openwrt/tests/test_openwrt_pkg.sh` (**47/47**) | `Apache-2.0` |
 
 ---
 

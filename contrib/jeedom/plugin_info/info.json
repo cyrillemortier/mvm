@@ -1,0 +1,18 @@
+{
+  "id": "mvm",
+  "name": "MVM (Mortier VPN Mesh)",
+  "description": {
+    "fr_FR": "Accès distant chiffré de bout en bout (WireGuard + post-quantique ML-KEM-768) et télémétrie du maillage MVM (rust-mesh) sans ouverture de port (4G/5G CGNAT, Starlink, Fibre).",
+    "en_US": "End-to-end encrypted remote access (WireGuard + post-quantum ML-KEM-768) and MVM (rust-mesh) mesh telemetry without port forwarding (4G/5G CGNAT, Starlink, Fiber)."
+  },
+  "licence": "Apache-2.0",
+  "author": "Cyrille Mortier",
+  "require": "4.4",
+  "category": "communication",
+  "hasDependency": true,
+  "hasOwnDeamon": true,
+  "maxDependancyInstallTime": 5,
+  "version": "0.16.7",
+  "documentation": "https://github.com/cyrillemortier/mvm/tree/main/contrib/jeedom",
+  "changelog": "https://github.com/cyrillemortier/mvm/releases"
+}

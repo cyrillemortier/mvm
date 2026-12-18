@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+name: MVM (Mortier VPN Mesh) Add-ons
+url: https://github.com/cyrillemortier/mvm
+maintainer: Cyrille Mortier <contact@mortier.live>

@@ -16,9 +16,10 @@
   <meta property="og:title" content="MVM — Réseau privé maillé, administration des postes et sécurité Zero-Trust" />
   <meta property="og:description" content="Un seul agent léger (~8,2 Mio RAM) reliant vos postes, serveurs et mobiles sans port entrant. Trois formules lisibles (Core, Workplace, Zero-Trust) et options activables à chaud." />
   <meta property="og:url" content="https://vpn.mortier.live/" />
-  <meta property="og:image" content="https://vpn.mortier.live/icon.svg" />
+  <meta property="og:image" content="https://vpn.mortier.live/og-logo.png" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <link rel="stylesheet" href="/theme.css?v=0.16.13" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/theme.css?v=0.16.15" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -415,7 +416,7 @@
       <div class="container" id="tarifs" data-mvm-calculator>
         <div class="section-header">
           <h2>Calculateur tarifaire</h2>
-          <p class="section-subtitle">Choisissez une formule de départ, ajustez le nombre de postes et activez uniquement les options nécessaires.</p>
+          <p class="section-subtitle">Choisissez une formule de départ, ajustez le nombre de machines et d'utilisateurs de la solution, puis activez uniquement les options nécessaires.</p>
         </div>
 
         <div class="calc-grid">
@@ -433,16 +434,37 @@
 
             <div>
               <div class="calc-vol-row">
-                <span class="calc-block-label" style="margin-bottom:0">2. Périodicité &amp; nombre de postes</span>
+                <span class="calc-block-label" style="margin-bottom:0">2. Périodicité, machines &amp; utilisateurs</span>
                 <div class="seg-group-2" role="group" aria-label="Périodicité de facturation">
                   <button class="seg-btn active" type="button" data-calc-billing="monthly" aria-pressed="true">Facturation mensuelle</button>
                   <button class="seg-btn" type="button" data-calc-billing="yearly" aria-pressed="false">Facturation annuelle (-15 %)</button>
                 </div>
               </div>
-              <div class="slider-row">
-                <input class="range-input" id="calc-nodes-range" type="range" min="1" max="500" value="25" aria-label="Nombre de postes (curseur)" />
-                <input class="num-input" id="calc-nodes-input" type="number" min="1" max="500" value="25" aria-label="Nombre exact de postes" />
-                <span class="mono" style="font-size:0.82rem;color:var(--text-tertiary)">postes</span>
+
+              <div class="dim-stack">
+                <div class="dim-box" id="calc-nodes-block">
+                  <div class="dim-head">
+                    <label class="dim-title" for="calc-nodes-input">Nombre de machines (postes, serveurs, mobiles)</label>
+                    <span class="dim-meta" id="calc-nodes-hint">Socle &amp; options facturées à la machine</span>
+                  </div>
+                  <div class="slider-row">
+                    <input class="range-input" id="calc-nodes-range" type="range" min="1" max="500" value="25" aria-label="Nombre de machines (curseur)" />
+                    <input class="num-input" id="calc-nodes-input" type="number" min="1" max="500" value="25" aria-label="Nombre exact de machines" />
+                    <span class="dim-unit" id="calc-nodes-unit">machines</span>
+                  </div>
+                </div>
+
+                <div class="dim-box" id="calc-users-block">
+                  <div class="dim-head">
+                    <label class="dim-title" for="calc-users-input">Nombre d'utilisateurs de la solution</label>
+                    <span class="dim-meta" id="calc-users-hint">Dimensionnement du devis &amp; options à l'utilisateur</span>
+                  </div>
+                  <div class="slider-row">
+                    <input class="range-input" id="calc-users-range" type="range" min="1" max="500" value="25" aria-label="Nombre d'utilisateurs (curseur)" />
+                    <input class="num-input" id="calc-users-input" type="number" min="1" max="500" value="25" aria-label="Nombre exact d'utilisateurs" />
+                    <span class="dim-unit">utilisateurs</span>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -572,7 +594,7 @@
           <aside class="calc-summary" aria-live="polite">
             <div class="calc-sum-head">
               <span class="calc-sum-plan" id="calc-sum-plan">MVM Workplace</span>
-              <span class="calc-sum-nodes" id="calc-sum-nodes">25 postes</span>
+              <span class="calc-sum-nodes" id="calc-sum-nodes">25 machines · 25 utilisateurs</span>
             </div>
 
             <div class="calc-lines" id="calc-lines">
@@ -616,6 +638,6 @@
     </div>
   </footer>
 
-  <script src="/theme.js?v=0.16.13"></script>
+  <script src="/theme.js?v=0.16.15"></script>
 </body>
 </html>

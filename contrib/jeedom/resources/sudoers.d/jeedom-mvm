@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+# Règle sudoers minimale pour le plugin Jeedom MVM (rust-mesh).
+# Autorise uniquement l'utilisateur du serveur web (www-data) à appeler
+# le wrapper root auditable /usr/local/bin/jeedom-mvm-ctl sans shell intermédiaire.
+
+Defaults:www-data !requiretty
+Defaults!/usr/local/bin/jeedom-mvm-ctl env_reset, secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+www-data ALL=(root) NOPASSWD: /usr/local/bin/jeedom-mvm-ctl

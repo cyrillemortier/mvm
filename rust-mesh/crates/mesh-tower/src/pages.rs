@@ -2,7 +2,9 @@
 
 use crate::store::Contract;
 
-const FAVICON: &str = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4L56 13V31C56 46 45.5 55.5 32 60C18.5 55.5 8 46 8 31V13Z' fill='%232563eb'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2334d399' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E";
+const FAVICON: &str = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4L56 13V31C56 46 45.5 55.5 32 60C18.5 55.5 8 46 8 31V13Z' fill='url(%23g)'/%3E%3Cpath d='M32 7.2L53 15.1V31C53 44.1 43.8 52.6 32 56.7C20.2 52.6 11 44.1 11 31V15.1Z' fill='none' stroke='%2393c5fd' stroke-opacity='.45' stroke-width='1.5'/%3E%3Cg stroke='%23e0f2fe' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='32' y1='19' x2='20' y2='39'/%3E%3Cline x1='32' y1='19' x2='44' y2='39'/%3E%3Cline x1='20' y1='39' x2='44' y2='39'/%3E%3Cline x1='32' y1='19' x2='32' y2='32'/%3E%3Cline x1='20' y1='39' x2='32' y2='32'/%3E%3Cline x1='44' y1='39' x2='32' y2='32'/%3E%3C/g%3E%3Ccircle cx='32' cy='19' r='4.2' fill='%23fff'/%3E%3Ccircle cx='20' cy='39' r='4.2' fill='%23fff'/%3E%3Ccircle cx='44' cy='39' r='4.2' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%2334d399' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E";
+
+const MVM_LOGO_SVG: &str = r#"<svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" style="flex-shrink:0"><defs><linearGradient id="mvm-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><path d="M32 4L56 13V31C56 46 45.5 55.5 32 60C18.5 55.5 8 46 8 31V13Z" fill="url(#mvm-bg)"/><path d="M32 7.2L53 15.1V31C53 44.1 43.8 52.6 32 56.7C20.2 52.6 11 44.1 11 31V15.1Z" fill="none" stroke="#93c5fd" stroke-opacity=".45" stroke-width="1.5"/><g stroke="#e0f2fe" stroke-width="2.4" stroke-linecap="round"><line x1="32" y1="19" x2="20" y2="39"/><line x1="32" y1="19" x2="44" y2="39"/><line x1="20" y1="39" x2="44" y2="39"/><line x1="32" y1="19" x2="32" y2="32"/><line x1="20" y1="39" x2="32" y2="32"/><line x1="44" y1="39" x2="32" y2="32"/></g><circle cx="32" cy="19" r="4.2" fill="#fff"/><circle cx="20" cy="39" r="4.2" fill="#fff"/><circle cx="44" cy="39" r="4.2" fill="#fff"/><circle cx="32" cy="32" r="4.5" fill="#34d399" stroke="#fff" stroke-width="1.8"/></svg>"#;
 
 const BASE_CSS: &str = r#"
 :root{--bg:#f8fafc;--surface:#fff;--ink:#0f172a;--muted:#64748b;--bd:#e2e8f0;--ac:#2563eb;--ok:#059669;--warn:#d97706;--bad:#dc2626}
@@ -64,8 +66,8 @@ pub fn billing_page(c: &Contract, stripe_url: Option<&str>) -> String {
     format!(
         r#"<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><link rel="icon" type="image/svg+xml" href="{FAVICON}">
-<title>Licence {code} — rust-mesh</title><style>{BASE_CSS}</style></head><body><main>
-<header><h1>Licence réseau <span class="mono">{code}</span></h1><span class="pill {st}">{st}</span></header>
+<title>Licence {code} — MVM</title><style>{BASE_CSS}</style></head><body><main>
+<header><div style="display:flex;align-items:center;gap:10px">{MVM_LOGO_SVG}<h1>Licence réseau <span class="mono">{code}</span></h1></div><span class="pill {st}">{st}</span></header>
 <div class="kpis">
   <div class="card"><div class="kpi-l">Palier</div><div class="kpi-v">{plan}</div></div>
   <div class="card"><div class="kpi-l">Machines actives / Quota</div><div class="kpi-v">{act} / {max}</div></div>
@@ -96,9 +98,9 @@ pub fn admin_page(pubkey_hex: &str) -> String {
     let pk = escape_html(pubkey_hex);
     r#"<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><link rel="icon" type="image/svg+xml" href="__FAVICON__">
-<title>Tour de Contrôle — rust-mesh</title><style>__CSS__</style></head><body><main>
+<title>Tour de Contrôle — MVM</title><style>__CSS__</style></head><body><main>
 <header>
-  <div><h1>Tour de Contrôle — rust-mesh</h1><div class="mut">Clé publique Ed25519 : <code id="pk">__PK__</code></div></div>
+  <div style="display:flex;align-items:center;gap:10px">__LOGO__<div><h1>Tour de Contrôle — MVM</h1><div class="mut">Clé publique Ed25519 : <code id="pk">__PK__</code></div></div></div>
   <button class="sec" id="refresh">Actualiser</button>
 </header>
 <div class="kpis">
@@ -161,6 +163,7 @@ load();
 </script>
 </main></body></html>"#
     .replace("__FAVICON__", FAVICON)
+    .replace("__LOGO__", MVM_LOGO_SVG)
     .replace("__CSS__", BASE_CSS)
     .replace("__PK__", &pk)
 }
@@ -200,7 +203,7 @@ main{max-width:680px}
 .box{background:#f1f5f9;border:1px solid var(--bd);border-radius:8px;padding:10px 12px;word-break:break-all;font-size:.82rem}
 </style></head><body><main>
 <header>
-  <div><h1>Rejoindre le réseau MVM via Discover Souverain</h1><div class="mut">Rendez-vous aveugle Zero-Knowledge · aucun secret sur le serveur</div></div>
+  <div style="display:flex;align-items:center;gap:10px">__LOGO__<div><h1>Rejoindre le réseau MVM via Discover Souverain</h1><div class="mut">Rendez-vous aveugle Zero-Knowledge · aucun secret sur le serveur</div></div></div>
   <span class="pill active">__SHORT_MID__</span>
 </header>
 <div class="card">
@@ -230,6 +233,7 @@ document.getElementById('copy-btn').onclick=async()=>{
 </script>
 </main></body></html>"#
         .replace("__FAVICON__", FAVICON)
+    .replace("__LOGO__", MVM_LOGO_SVG)
         .replace("__CSS__", BASE_CSS)
         .replace("__NAME__", &name)
         .replace("__MID__", &mid)

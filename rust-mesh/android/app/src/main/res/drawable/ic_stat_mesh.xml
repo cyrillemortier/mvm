@@ -2,21 +2,22 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <!-- Icône monochrome pour la barre de statut Android -->
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Icône monochrome MVM (bouclier + 4 nœuds + 6 liens) pour la barre de statut Android -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="1.8"
+        android:strokeWidth="4.2"
         android:strokeLineJoin="round"
-        android:pathData="M12,2 L21,5.5 V11.5 C21,17 17,20.5 12,22 C7,20.5 3,17 3,11.5 V5.5 Z" />
+        android:pathData="M32,5 L55,13.5 V31 C55,45.5 45,55 32,59.5 C19,55 9,45.5 9,31 V13.5 Z" />
     <path
+        android:fillColor="#00000000"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="1.3"
+        android:strokeWidth="2.8"
         android:strokeLineCap="round"
-        android:pathData="M12,7.5 L7.8,14.8 L16.2,14.8 Z" />
+        android:pathData="M32,19 L20,39 M32,19 L44,39 M20,39 L44,39 M32,19 L32,32 M20,39 L32,32 M44,39 L32,32" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M12,6 A1.6,1.6 0 1,0 12,9.2 A1.6,1.6 0 1,0 12,6 Z M7.8,13.2 A1.6,1.6 0 1,0 7.8,16.4 A1.6,1.6 0 1,0 7.8,13.2 Z M16.2,13.2 A1.6,1.6 0 1,0 16.2,16.4 A1.6,1.6 0 1,0 16.2,13.2 Z" />
+        android:pathData="M32,14.6 A4.4,4.4 0 1,0 32,23.4 A4.4,4.4 0 1,0 32,14.6 Z M20,34.6 A4.4,4.4 0 1,0 20,43.4 A4.4,4.4 0 1,0 20,34.6 Z M44,34.6 A4.4,4.4 0 1,0 44,43.4 A4.4,4.4 0 1,0 44,34.6 Z M32,27.4 A4.6,4.6 0 1,0 32,36.6 A4.6,4.6 0 1,0 32,27.4 Z" />
 </vector>

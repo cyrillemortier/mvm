@@ -1,35 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Bouclier centré dans la zone de sécurité adaptative (66dp) -->
+    <!-- Bouclier MVM centré dans la zone de sécurité adaptative (identique à assets/icon.svg) -->
+    <path android:pathData="M54,22 L78,31 V49 C78,64 67.5,73.5 54,78 C40.5,73.5 30,64 30,49 V31 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="30"
+                android:startY="22"
+                android:endX="78"
+                android:endY="78"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#1E3A8A" />
+                <item android:offset="1.0" android:color="#2563EB" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <path
-        android:fillColor="#2563EB"
+        android:fillColor="#00000000"
         android:strokeColor="#93C5FD"
-        android:strokeWidth="1.8"
-        android:pathData="M54,22 L78,31 V51 C78,66 67.5,76 54,81 C40.5,76 30,66 30,51 V31 Z" />
-    <!-- Liens mesh -->
+        android:strokeAlpha="0.45"
+        android:strokeWidth="1.5"
+        android:pathData="M54,25.2 L75,33.1 V49 C75,62.1 65.8,70.6 54,74.7 C42.2,70.6 33,62.1 33,49 V33.1 Z" />
+    <!-- 6 liens du réseau mesh -->
     <path
+        android:fillColor="#00000000"
         android:strokeColor="#E0F2FE"
         android:strokeWidth="2.4"
         android:strokeLineCap="round"
-        android:pathData="M54,37 L42,58 L66,58 Z M54,37 L54,51 M42,58 L54,51 M66,58 L54,51" />
-    <!-- Nœuds périphériques -->
+        android:pathData="M54,37 L42,57 M54,37 L66,57 M42,57 L66,57 M54,37 L54,50 M42,57 L54,50 M66,57 L54,50" />
+    <!-- 3 nœuds périphériques -->
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M54,32.8 A4.2,4.2 0 1,0 54,41.2 A4.2,4.2 0 1,0 54,32.8 Z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M42,53.8 A4.2,4.2 0 1,0 42,62.2 A4.2,4.2 0 1,0 42,53.8 Z" />
+        android:pathData="M42,52.8 A4.2,4.2 0 1,0 42,61.2 A4.2,4.2 0 1,0 42,52.8 Z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M66,53.8 A4.2,4.2 0 1,0 66,62.2 A4.2,4.2 0 1,0 66,53.8 Z" />
-    <!-- Nœud central -->
+        android:pathData="M66,52.8 A4.2,4.2 0 1,0 66,61.2 A4.2,4.2 0 1,0 66,52.8 Z" />
+    <!-- Nœud central émeraude -->
     <path
         android:fillColor="#34D399"
         android:strokeColor="#FFFFFF"
         android:strokeWidth="1.8"
-        android:pathData="M54,46.5 A4.5,4.5 0 1,0 54,55.5 A4.5,4.5 0 1,0 54,46.5 Z" />
+        android:pathData="M54,45.5 A4.5,4.5 0 1,0 54,54.5 A4.5,4.5 0 1,0 54,45.5 Z" />
 </vector>

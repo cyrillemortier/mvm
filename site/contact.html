@@ -13,7 +13,8 @@
   <meta property="og:title" content="Contact &amp; Demande d'Essai / Devis — MVM (Mortier VPN Mesh)" />
   <meta property="og:url" content="https://vpn.mortier.live/contact" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <link rel="stylesheet" href="/theme.css?v=0.16.13" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/theme.css?v=0.16.15" />
 </head>
 <body>
   <header class="nav">
@@ -95,14 +96,18 @@
               <input id="c-org" type="text" placeholder="Entreprise SAS" />
             </div>
           </div>
+          <div class="field">
+            <label for="c-email">E-mail professionnel</label>
+            <input id="c-email" type="email" placeholder="prenom.nom@organisation.fr" />
+          </div>
           <div class="form-grid">
             <div class="field">
-              <label for="c-email">E-mail professionnel</label>
-              <input id="c-email" type="email" placeholder="prenom.nom@organisation.fr" />
+              <label for="c-nodes">Nombre de machines / postes</label>
+              <input id="c-nodes" type="number" min="1" max="10000" value="25" />
             </div>
             <div class="field">
-              <label for="c-nodes">Nombre de postes estimé</label>
-              <input id="c-nodes" type="number" min="1" max="10000" value="25" />
+              <label for="c-users">Nombre d'utilisateurs de la solution</label>
+              <input id="c-users" type="number" min="1" max="10000" value="25" />
             </div>
           </div>
           <div class="field">
@@ -160,6 +165,6 @@
     </div>
   </footer>
 
-  <script src="/theme.js?v=0.16.13"></script>
+  <script src="/theme.js?v=0.16.15"></script>
 </body>
 </html>

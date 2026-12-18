@@ -24,6 +24,8 @@ COPY site/en/ /usr/share/nginx/html/en/
 COPY site/.well-known/ /usr/share/nginx/html/.well-known/
 COPY site/install.sh /usr/share/nginx/html/install.sh
 COPY rust-mesh/assets/icon.svg /usr/share/nginx/html/icon.svg
+COPY site/apple-touch-icon.png /usr/share/nginx/html/apple-touch-icon.png
+COPY site/og-logo.png /usr/share/nginx/html/og-logo.png
 COPY site/downloads/ /usr/share/nginx/html/downloads/
 
 USER 101

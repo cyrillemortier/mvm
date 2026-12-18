@@ -20,7 +20,7 @@ Unicode true
   !define OUT_FILE "rust-mesh-${VERSION}-windows-x86_64-setup.exe"
 !endif
 
-Name "Rust Mesh ${VERSION}"
+Name "MVM (Mortier VPN Mesh) ${VERSION}"
 OutFile "${OUT_FILE}"
 InstallDir "$PROGRAMFILES64\RustMesh"
 InstallDirRegKey HKLM "Software\RustMesh" "InstallDir"
@@ -34,7 +34,7 @@ SetCompressor /SOLID lzma
 
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\mesh-tray.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Lancer Rust Mesh dans la zone de notification"
+!define MUI_FINISHPAGE_RUN_TEXT "Lancer MVM dans la zone de notification"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY

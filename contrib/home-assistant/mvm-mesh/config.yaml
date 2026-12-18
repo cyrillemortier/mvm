@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+name: "MVM (Mortier VPN Mesh)"
+description: "Post-quantum P2P WireGuard mesh agent (X25519 + ML-KEM-768) with zero inbound ports and live IPC telemetry entities for Home Assistant."
+url: "https://vpn.mortier.live"
+version: "0.16.7"
+slug: mvm_mesh
+arch:
+  - aarch64
+  - amd64
+startup: system
+boot: auto
+init: false
+host_network: true
+privileged:
+  - NET_ADMIN
+devices:
+  - /dev/net/tun
+hassio_api: true
+homeassistant_api: true
+options:
+  invite_token: ""
+  node_name: "homeassistant"
+  listen_port: 51820
+  use_shared_dns: true
+  mesh_dns: true
+  exit_node: "off"
+  telemetry_interval_secs: 15
+  log_level: "info"
+schema:
+  invite_token: password?
+  node_name: str
+  listen_port: port
+  use_shared_dns: bool
+  mesh_dns: bool
+  exit_node: str
+  telemetry_interval_secs: int(5,3600)
+  log_level: list(trace|debug|info|warn|error)
